@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hospital Staff Login — LifeFlow</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f3f6f5;
+            display: flex;
+            flex-direction: column;
+            color: #16221e;
+        }
+
+        .navbar {
+            width: 100%;
+            background: #ffffff;
+            border-bottom: 1px solid #dde6e2;
+            padding: 15px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(16, 42, 34, 0.04);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .nav-logo {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #0d7a52;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-logo span.pulse-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #dc2626;
+            display: inline-block;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+
+        .nav-links a {
+            font-size: 14.5px;
+            font-weight: 600;
+            color: #364942;
+            text-decoration: none;
+            padding: 6px 2px;
+            transition: color 0.15s ease;
+        }
+
+        .nav-links a:hover {
+            color: #0d7a52;
+        }
+
+        .nav-links a.nav-cta {
+            background: #eef7f3;
+            color: #0d7a52;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid #c6e4d8;
+        }
+
+        .nav-links a.nav-cta:hover {
+            background: #dff0e9;
+        }
+
+        .main-wrap {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 28px 20px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 420px;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 12px 32px rgba(16, 42, 34, 0.08);
+            border: 1px solid #e2eae6;
+        }
+
+        h1 {
+            font-size: 22px;
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            font-size: 13.5px;
+            color: #52665f;
+            margin-bottom: 20px;
+        }
+
+        .field {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #cad6d1;
+            font-size: 14px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #0d7a52;
+        }
+
+        .alert {
+            display: none;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+
+        .alert.error {
+            display: block;
+            background: #fdecea;
+            color: #9b1c1c;
+            border: 1px solid #f8b4b4;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 11px 16px;
+            border: none;
+            border-radius: 9px;
+            background: #0d7a52;
+            color: #fff;
+            font-size: 14.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: #095e3f;
+        }
+
+        .footer-link {
+            margin-top: 16px;
+            text-align: center;
+            font-size: 13px;
+            color: #52665f;
+        }
+
+        .footer-link a {
+            color: #0d7a52;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        /* Popup Modal for Generated 5-Digit Code */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 20, 0.55);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 999;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 410px;
+            background: #fff;
+            border-radius: 16px;
+            padding: 26px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+        }
+
+        .badge {
+            display: inline-block;
+            background: #e6f5ee;
+            color: #0b6e49;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding: 5px 10px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+
+        .hospital-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .code-display {
+            font-size: 34px;
+            font-weight: 800;
+            letter-spacing: 8px;
+            color: #0d7a52;
+            background: #f2faf6;
+            border: 1.5px dashed #0d7a52;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin: 14px 0;
+        }
+
+        .modal-note {
+            font-size: 12.5px;
+            color: #52665f;
+            margin-bottom: 18px;
+            line-height: 1.45;
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 13px 18px;
+            }
+
+            .nav-logo {
+                font-size: 20px;
+            }
+
+            .nav-links {
+                gap: 12px;
+            }
+
+            .nav-links a {
+                font-size: 13.5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="navbar">
+        <a href="/index.html" class="nav-logo" title="Back to Home">
+            <span class="pulse-dot"></span>
+            <span>LifeFlow</span>
+        </a>
+        <nav class="nav-links">
+            <a href="/index.html">Home</a>
+
+            <a href="/hospital-register.html" class="nav-cta">Register</a>
+        </nav>
+    </header>
+
+    <div class="main-wrap">
+        <div class="card">
+            <h1>Hospital Staff Login</h1>
+            <p class="subtitle">Each login generates a fresh one-time 5-digit code for your matched hospital.</p>
+
+            <div id="alertBox" class="alert"></div>
+
+            <form id="loginForm">
+                <div class="field">
+                    <label for="email">Hospital Email</label>
+                    <input id="email" type="email" required placeholder="doctor@bangalorehospital.co.in" />
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" type="password" required placeholder="Enter password" />
+                </div>
+                <button type="submit" class="btn-primary">Login & Generate 5-Digit Code</button>
+            </form>
+
+            <div class="footer-link">
+                New hospital staff? <a href="/hospital-register.html">Register with hospital email</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="codePopup" class="modal-backdrop">
+        <div class="modal-box">
+            <span class="badge">One-Time Session Code Generated</span>
+            <div id="popupHospitalName" class="hospital-title"></div>
+            <div id="popupCodeValue" class="code-display">-----</div>
+            <p class="modal-note">
+                This code is unique to this login session and works only on your matched hospital card.
+            </p>
+            <button id="continueToHospitalBtn" type="button" class="btn-primary">
+                Proceed to Hospital Card →
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const HOSPITAL_USER_KEY = 'lifeflow_hospital_user';
+        const loginForm = document.getElementById('loginForm');
+        const alertBox = document.getElementById('alertBox');
+        const codePopup = document.getElementById('codePopup');
+        const popupHospitalName = document.getElementById('popupHospitalName');
+        const popupCodeValue = document.getElementById('popupCodeValue');
+        const continueBtn = document.getElementById('continueToHospitalBtn');
+
+        let targetHospitalId = '';
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            alertBox.className = 'alert';
+
+            const email = document.getElementById('email').value.trim().toLowerCase();
+            const password = document.getElementById('password').value;
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password, role: 'hospital' })
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    alertBox.className = 'alert error';
+                    alertBox.textContent = data.error || 'Login failed.';
+                    return;
+                }
+
+                const normalizedUser = {
+                    ...(data.user || {}),
+                    role: 'hospital',
+                    hospitalId: data.assignedHospital?._id || data.user?.hospitalId || '',
+                    hospitalName: data.assignedHospital?.name || data.user?.hospitalName || ''
+                };
+
+                localStorage.setItem(HOSPITAL_USER_KEY, JSON.stringify(normalizedUser));
+                localStorage.setItem('lifeflowUser', JSON.stringify(normalizedUser));
+                sessionStorage.removeItem('verifiedHospital');
+                sessionStorage.setItem('hospitalOneTimeCode', data.oneTimeCode || '');
+                sessionStorage.setItem('hospitalTargetId', normalizedUser.hospitalId);
+
+                targetHospitalId = normalizedUser.hospitalId;
+                popupHospitalName.textContent = normalizedUser.hospitalName || 'Matched Hospital';
+                popupCodeValue.textContent = data.oneTimeCode || '-----';
+                codePopup.classList.add('open');
+            } catch (err) {
+                alertBox.className = 'alert error';
+                alertBox.textContent = 'Network error while logging in.';
+            }
+        });
+
+        continueBtn.addEventListener('click', () => {
+            const query = targetHospitalId ? `?highlight=${encodeURIComponent(targetHospitalId)}` : '';
+            window.location.href = `/hospital.html${query}`;
+        });
+    </script>
+</body>
+
+</html>

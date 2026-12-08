@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeFlow - Active Responder Navigation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="text-gray-800 font-sans bg-gray-50 flex flex-col min-h-screen justify-between">
+    <!-- Top Header -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <a href="/index.html" class="text-xl font-bold text-red-600 tracking-tight">LifeFlow</a>
+                <span id="driverStreamBadge"
+                    class="inline-flex items-center gap-1.5 text-xs font-medium bg-blue-50 text-blue-800 border border-blue-200 px-2.5 py-0.5 rounded-full">
+                    <span id="driverStreamDot" class="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse"></span>
+                    <span id="driverStreamLabel">Step 2 of 2 • Active Navigation</span>
+                </span>
+            </div>
+
+            <div class="flex items-center gap-3 text-xs sm:text-sm">
+                <a href="/driver.html" class="font-semibold text-gray-700 hover:text-gray-900">← Back to Dispatch
+                    Queue</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+        <!-- Patient Info + Messenger Chat + GPS & Lifecycle -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+            <!-- Left 2 Cols: Patient Card + WhatsApp-Style Chat Box -->
+            <div class="lg:col-span-2 bg-white border border-gray-200 rounded-2xl shadow-sm p-6 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
+                    <div>
+                        <span id="missionPriorityBadge"
+                            class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white">
+                            Priority
+                        </span>
+                        <h1 id="patientNameHeading" class="text-2xl font-bold text-gray-900 mt-1.5">Loading Patient...
+                        </h1>
+                        <p id="emergencyTypeText" class="text-sm font-semibold text-red-600 mt-0.5">—</p>
+                    </div>
+                    <span id="currentStageBadge"
+                        class="text-xs font-bold px-3 py-1 rounded-full bg-blue-100 text-blue-800">
+                        Claimed
+                    </span>
+                </div>
+
+                <div class="space-y-1.5 text-xs sm:text-sm">
+                    <p><strong class="text-gray-800">Pickup Address:</strong> <span id="patientAddressText"
+                            class="text-gray-600">—</span></p>
+                    <p><strong class="text-gray-800">Patient Phone:</strong> <span id="patientPhoneText"
+                            class="text-gray-900 font-semibold">—</span></p>
+                </div>
+
+                <!-- Call Patient Only -->
+                <div>
+                    <a id="callPatientBtn" href="#"
+                        class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-6 py-3 rounded-xl transition">
+                        Call Patient
+                    </a>
+                </div>
+
+                <!-- WhatsApp-Style Conversation Box -->
+                <div class="border border-gray-200 rounded-2xl overflow-hidden">
+                    <div class="px-4 py-2.5 bg-[#075e54] text-white flex items-center justify-between">
+                        <span class="text-xs sm:text-sm font-bold">Live Chat with Patient</span>
+                        <span class="text-[11px] text-emerald-100">Driver View</span>
+                    </div>
+
+                    <div id="driverMessengerFeed" class="h-64 overflow-y-auto px-4 py-3.5 bg-[#efeae2] space-y-2.5">
+                        <p class="text-xs text-gray-500 text-center py-10">No messages yet.</p>
+                    </div>
+
+                    <form id="driverChatForm" class="p-3 bg-[#f0f2f5] border-t border-gray-200 flex items-center gap-2">
+                        <input id="driverMessengerInput" type="text" autocomplete="off" placeholder="Type a message..."
+                            class="flex-1 px-4 py-2 bg-white border border-gray-300 rounded-full text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        <button type="submit" id="sendDriverMessengerBtn"
+                            class="bg-[#075e54] hover:bg-[#064e46] text-white text-xs sm:text-sm font-semibold px-5 py-2 rounded-full shrink-0 cursor-pointer">
+                            Send
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Col: Real GPS Telemetry & Status Controls -->
+            <aside class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 space-y-4">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-bold text-gray-900">Real GPS &amp; Mission Stage</h2>
+                        <p id="routeDistanceEtaText" class="text-xs font-semibold text-blue-700 mt-0.5">
+                            Checking live location...
+                        </p>
+                    </div>
+                    <span id="gpsModePill"
+                        class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 shrink-0">
+                        GPS Standby
+                    </span>
+                </div>
+
+                <p id="lastGpsSyncText" class="text-[11px] text-gray-500">
+                    Last GPS sync: Not yet synced
+                </p>
+
+                <button type="button" id="toggleLiveWatchBtn"
+                    class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl cursor-pointer">
+                    Stream Real Device GPS (Live)
+                </button>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label for="driverLatInput" class="block text-[11px] font-semibold text-gray-600 mb-1">Driver
+                            Lat</label>
+                        <input id="driverLatInput" type="number" step="0.000001" value=""
+                            class="w-full px-2.5 py-2 border border-gray-300 rounded-lg text-xs">
+                    </div>
+                    <div>
+                        <label for="driverLngInput" class="block text-[11px] font-semibold text-gray-600 mb-1">Driver
+                            Lng</label>
+                        <input id="driverLngInput" type="number" step="0.000001" value=""
+                            class="w-full px-2.5 py-2 border border-gray-300 rounded-lg text-xs">
+                    </div>
+                </div>
+
+                <button type="button" id="sendManualGpsBtn"
+                    class="w-full border border-gray-300 hover:bg-gray-50 text-gray-800 text-xs font-semibold py-2 rounded-xl cursor-pointer">
+                    Update My Current Coordinates
+                </button>
+
+                <p id="telemetryFeedback" class="text-xs hidden"></p>
+
+                <!-- Trip Lifecycle Buttons -->
+                <div class="pt-3 border-t border-gray-100 space-y-2">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Update Mission Status</p>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button type="button" data-status="En Route"
+                            class="stage-btn text-[11px] font-semibold py-2 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 cursor-pointer">
+                            En Route
+                        </button>
+                        <button type="button" data-status="Arrived"
+                            class="stage-btn text-[11px] font-semibold py-2 rounded-lg border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 cursor-pointer">
+                            Arrived
+                        </button>
+                        <button type="button" data-status="Completed"
+                            class="stage-btn text-[11px] font-semibold py-2 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 cursor-pointer">
+                            Complete
+                        </button>
+                    </div>
+                </div>
+            </aside>
+        </section>
+
+        <!-- Real Route Map + Turn-by-Turn Directions -->
+        <section class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base font-bold text-gray-900">Live Route &amp; Turn-by-Turn Directions</h2>
+                    <p id="nextTurnBanner" class="text-xs font-bold text-emerald-700 mt-0.5">
+                        Checking live position...
+                    </p>
+                </div>
+                <a id="openGoogleMapsNav" href="#" target="_blank" rel="noopener"
+                    class="text-xs font-semibold bg-gray-900 hover:bg-gray-800 text-white px-3.5 py-2 rounded-lg">
+                    Open Turn-by-Turn Navigation ↗
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+                <div id="missionNavigationMap" class="lg:col-span-2 w-full h-80 rounded-xl border border-gray-200 z-10">
+                </div>
+                <div class="border border-gray-200 rounded-xl bg-gray-50 p-3.5 h-80 overflow-y-auto">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-2">Turn-by-Turn Steps</p>
+                    <ol id="turnByTurnList" class="space-y-2 text-xs text-gray-800">
+                        <li class="text-gray-400">Checking live coordinates...</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-white border-t border-gray-200 py-4 px-4 text-center text-xs text-gray-400">
+        © 2026 LifeFlow Emergency Dispatch Grid — Bengaluru Node
+    </footer>
+
+    <script>
+        const TAB_DRIVER_USER_KEY = 'lifeflow_tab_driver_user';
+        const DRIVER_USER_KEY = 'lifeflow_driver_user';
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function isHospitalFormSummaryLine(line) {
+            const cleaned = String(line || '')
+                .replace(/^\[(Driver|Patient|Driver Reply|Patient Note)\s*([^\]]*)\]:\s*/i, '')
+                .trim();
+
+            return /^(Age\/DOB:|Gender:|Blood Group:|Arrival\/ETA:|Emergency Contact:|Pain:|Priority:|Tests\s*&\s*Scans:|Doctor Test Note:|Allergies:|Meds:|Consent Logged\b|\[HOSPITAL_SIGNAL\])/i.test(cleaned);
+        }
+
+        function renderMessengerThread(containerEl, rawSymptoms, viewerRole) {
+            if (!containerEl) return;
+            const role = viewerRole === 'driver' ? 'driver' : 'patient';
+            const text = String(rawSymptoms || '').trim();
+
+            if (!text) {
+                containerEl.innerHTML = '<p class="text-xs text-gray-400 text-center py-10">No messages yet.</p>';
+                return;
+            }
+
+            const parts = text
+                .split(/\n|\s+\|\s+/)
+                .map((s) => s.trim())
+                .filter((line) => Boolean(line) && !isHospitalFormSummaryLine(line));
+
+            if (!parts.length) {
+                containerEl.innerHTML = '<p class="text-xs text-gray-400 text-center py-10">No messages yet.</p>';
+                return;
+            }
+
+            containerEl.innerHTML = parts.map((line) => {
+                const match = line.match(/^\[(Driver|Patient|Driver Reply|Patient Note)\s*([^\]]*)\]:\s*(.*)$/i);
+                if (match) {
+                    const msgSender = match[1].toLowerCase().startsWith('driver') ? 'driver' : 'patient';
+                    const timeLabel = match[2] ? match[2].trim() : '';
+                    const bodyText = escapeHtml(match[3]);
+                    const isSentByMe = msgSender === role;
+
+                    if (isSentByMe) {
+                        return `
+                            <div class="w-full flex justify-end">
+                                <div class="max-w-[76%] rounded-2xl rounded-tr-xs px-3.5 py-2 bg-[#dcf8c6] text-gray-900 border border-[#b9e69a] shadow-2xs">
+                                    <p class="text-sm leading-snug break-words">${bodyText}</p>
+                                    <div class="text-[10px] text-gray-600 text-right mt-1">
+                                        ${timeLabel ? escapeHtml(timeLabel) : 'Sent'}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    return `
+                        <div class="w-full flex justify-start">
+                            <div class="max-w-[76%] rounded-2xl rounded-tl-xs px-3.5 py-2 bg-white text-gray-900 border border-gray-200 shadow-2xs">
+                                <div class="text-[10px] font-bold ${msgSender === 'driver' ? 'text-red-600' : 'text-blue-600'} mb-0.5">
+                                    ${msgSender === 'driver' ? 'Driver' : 'Patient'}
+                                </div>
+                                <p class="text-sm leading-snug break-words">${bodyText}</p>
+                                ${timeLabel ? `<div class="text-[10px] text-gray-400 text-right mt-1">${escapeHtml(timeLabel)}</div>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="w-full flex justify-start">
+                        <div class="max-w-[76%] rounded-2xl rounded-tl-xs px-3.5 py-2 bg-white text-gray-900 border border-gray-200 shadow-2xs">
+                            <div class="text-[10px] font-bold text-amber-700 mb-0.5">Initial Note</div>
+                            <p class="text-sm leading-snug break-words">${escapeHtml(line)}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            containerEl.scrollTop = containerEl.scrollHeight;
+        }
+
+        function distanceMeters(lat1, lng1, lat2, lng2) {
+            const R = 6371000;
+            const toRad = (d) => (d * Math.PI) / 180;
+            const dLat = toRad(lat2 - lat1);
+            const dLng = toRad(lng2 - lng1);
+            const a =
+                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+                Math.sin(dLng / 2) * Math.sin(dLng / 2);
+            return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        (function initDriverMissionPage() {
+            const USER_KEYS = [DRIVER_USER_KEY, 'lifeflowUser', 'lifeflow_user', 'currentUser', 'user'];
+            const HOSPITAL_ACCEPTANCE_KEY = 'lifeflowHospitalAcceptanceState';
+            const DEFAULT_PICKUP = { lat: 12.9421, lng: 77.5683 };
+            const SAME_POINT_THRESHOLD_METERS = 25;
+            const MOVEMENT_RECALC_THRESHOLD_METERS = 25;
+            const AUTO_ARRIVE_ELIGIBLE_STATUSES = ['Claimed', 'Dispatched', 'En Route'];
+            const params = new URLSearchParams(window.location.search);
+            const requestId = params.get('id');
+
+            function parseDriverCandidate(raw) {
+                if (!raw) return null;
+                try {
+                    const parsed = JSON.parse(raw);
+                    const u = parsed && parsed.user ? parsed.user : parsed;
+                    if (u && u.role === 'driver') return u;
+                } catch (_) { }
+                return null;
+            }
+
+            function readDriverUser() {
+                const tabDriver = parseDriverCandidate(sessionStorage.getItem(TAB_DRIVER_USER_KEY));
+                if (tabDriver) return tabDriver;
+
+                for (const k of USER_KEYS) {
+                    const u = parseDriverCandidate(localStorage.getItem(k));
+                    if (u) {
+                        sessionStorage.setItem(TAB_DRIVER_USER_KEY, JSON.stringify(u));
+                        return u;
+                    }
+                }
+                return null;
+            }
+
+            const driver = readDriverUser();
+            if (!driver) {
+                window.location.href = '/driver-login.html';
+                return;
+            }
+            if (!requestId) {
+                window.location.href = '/driver.html';
+                return;
+            }
+
+            sessionStorage.setItem('lifeflowActiveRequestId', String(requestId));
+
+            function hideMapArea() {
+                const mapEl = document.getElementById('missionNavigationMap');
+                if (!mapEl) return;
+                mapEl.innerHTML = '';
+                mapEl.style.display = 'none';
+                const card = mapEl.closest('[data-map-card]') || mapEl.parentElement;
+                if (card && card.querySelectorAll('button, input, form').length === 0) {
+                    card.style.display = 'none';
+                }
+            }
+
+            hideMapArea();
+
+            const gpsStorageKey = `lifeflowDriverGps:${requestId}`;
+            const etaAnchorStorageKey = `lifeflowDriverEtaAnchor:${requestId}`;
+
+            const driverStreamBadge = document.getElementById('driverStreamBadge');
+            const driverStreamDot = document.getElementById('driverStreamDot');
+            const driverStreamLabel = document.getElementById('driverStreamLabel');
+
+            const patientNameHeading = document.getElementById('patientNameHeading');
+            const missionPriorityBadge = document.getElementById('missionPriorityBadge');
+            const emergencyTypeText = document.getElementById('emergencyTypeText');
+            const currentStageBadge = document.getElementById('currentStageBadge');
+            const patientAddressText = document.getElementById('patientAddressText');
+            const patientPhoneText = document.getElementById('patientPhoneText');
+            const driverMessengerFeed = document.getElementById('driverMessengerFeed');
+            const driverChatForm = document.getElementById('driverChatForm');
+            const driverMessengerInput = document.getElementById('driverMessengerInput');
+            const callPatientBtn = document.getElementById('callPatientBtn');
+            const openGoogleMapsNav = document.getElementById('openGoogleMapsNav');
+            const routeDistanceEtaText = document.getElementById('routeDistanceEtaText');
+            const nextTurnBanner = document.getElementById('nextTurnBanner');
+            const driverLatInput = document.getElementById('driverLatInput');
+            const driverLngInput = document.getElementById('driverLngInput');
+            const sendManualGpsBtn = document.getElementById('sendManualGpsBtn');
+            const toggleLiveWatchBtn = document.getElementById('toggleLiveWatchBtn');
+            const gpsModePill = document.getElementById('gpsModePill');
+            const lastGpsSyncText = document.getElementById('lastGpsSyncText');
+            const telemetryFeedback = document.getElementById('telemetryFeedback');
+
+            let currentPatientDoc = null;
+            let geoWatchId = null;
+            let eventSource = null;
+            let reconnectTimer = null;
+            let autoEtaTimer = null;
+            let autoArrivedTriggered = false;
+            let autoArrivedInFlight = false;
+            let lastNotifiedHospitalAcceptanceKey = '';
+            let isOpeningMaps = false;
+
+            let latestEtaMinutes = null;
+            let latestDistanceKm = null;
+            let lastAutoSentAt = 0;
+            let etaAnchor = null;
+
+            function loadEtaAnchor() {
+                try {
+                    const raw = sessionStorage.getItem(etaAnchorStorageKey);
+                    if (!raw) return null;
+                    const parsed = JSON.parse(raw);
+                    if (
+                        parsed &&
+                        Number.isFinite(Number(parsed.lat)) &&
+                        Number.isFinite(Number(parsed.lng)) &&
+                        Number.isFinite(Number(parsed.etaMinutes))
+                    ) {
+                        return parsed;
+                    }
+                } catch (_) { }
+                return null;
+            }
+
+            function saveEtaAnchor(anchor) {
+                etaAnchor = anchor;
+                try {
+                    sessionStorage.setItem(etaAnchorStorageKey, JSON.stringify(anchor));
+                } catch (_) { }
+            }
+
+            etaAnchor = loadEtaAnchor();
+            if (etaAnchor) {
+                latestEtaMinutes = Number(etaAnchor.etaMinutes);
+                latestDistanceKm = etaAnchor.distanceKm ?? null;
+            }
+
+            function setDriverStreamStatus(state) {
+                if (!driverStreamBadge || !driverStreamDot || !driverStreamLabel) return;
+                if (state === 'live') {
+                    driverStreamBadge.className = 'inline-flex items-center gap-1.5 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full';
+                    driverStreamDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse';
+                    driverStreamLabel.textContent = 'Live SSE Connected';
+                } else if (state === 'reconnecting') {
+                    driverStreamBadge.className = 'inline-flex items-center gap-1.5 text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full';
+                    driverStreamDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping';
+                    driverStreamLabel.textContent = 'Reconnecting Live Stream...';
+                } else {
+                    driverStreamBadge.className = 'inline-flex items-center gap-1.5 text-xs font-medium bg-red-50 text-red-700 border border-red-200 px-2.5 py-0.5 rounded-full';
+                    driverStreamDot.className = 'w-1.5 h-1.5 rounded-full bg-red-600';
+                    driverStreamLabel.textContent = 'Offline — Reconnect Pending';
+                }
+            }
+
+            function updateGpsModeBadge(isStreaming) {
+                if (!gpsModePill) return;
+                if (isStreaming) {
+                    gpsModePill.textContent = 'Live GPS Active';
+                    gpsModePill.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 shrink-0';
+                } else {
+                    gpsModePill.textContent = 'GPS Standby';
+                    gpsModePill.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 shrink-0';
+                }
+            }
+
+            function recordLastGpsSync(lat, lng, syncedAtIso) {
+                const timeStr = syncedAtIso
+                    ? new Date(syncedAtIso).toLocaleTimeString('en-IN')
+                    : new Date().toLocaleTimeString('en-IN');
+                if (lastGpsSyncText) {
+                    lastGpsSyncText.textContent = `Last GPS sync: ${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)} at ${timeStr}`;
+                }
+                try {
+                    localStorage.setItem(gpsStorageKey, JSON.stringify({
+                        lat: Number(lat),
+                        lng: Number(lng),
+                        syncedAt: syncedAtIso || new Date().toISOString()
+                    }));
+                } catch (_) { }
+            }
+
+            function restoreSavedGpsOnLoad() {
+                try {
+                    const raw = localStorage.getItem(gpsStorageKey);
+                    if (!raw) return;
+                    const saved = JSON.parse(raw);
+                    if (saved && !Number.isNaN(Number(saved.lat)) && !Number.isNaN(Number(saved.lng))) {
+                        if (!driverLatInput.value) driverLatInput.value = Number(saved.lat).toFixed(6);
+                        if (!driverLngInput.value) driverLngInput.value = Number(saved.lng).toFixed(6);
+                        recordLastGpsSync(saved.lat, saved.lng, saved.syncedAt);
+                    }
+                } catch (_) { }
+            }
+
+            function showFeedback(msg, isError = false) {
+                if (!telemetryFeedback) return;
+                telemetryFeedback.textContent = msg;
+                telemetryFeedback.className = isError
+                    ? 'text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 block'
+                    : 'text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 block';
+            }
+
+            function getDestinationInfo() {
+                const rawLat = Number(currentPatientDoc?.location?.lat);
+                const rawLng = Number(currentPatientDoc?.location?.lng);
+                const hasExplicitCoords =
+                    Number.isFinite(rawLat) &&
+                    Number.isFinite(rawLng) &&
+                    Math.abs(rawLat) > 0.0001 &&
+                    Math.abs(rawLng) > 0.0001;
+
+                const lat = hasExplicitCoords ? rawLat : DEFAULT_PICKUP.lat;
+                const lng = hasExplicitCoords ? rawLng : DEFAULT_PICKUP.lng;
+                const addressText = (currentPatientDoc?.address || '').trim();
+                return {
+                    lat,
+                    lng,
+                    hasExplicitCoords,
+                    addressText,
+                    destKey: addressText || `${lat.toFixed(5)},${lng.toFixed(5)}`,
+                    gmapsDestination: addressText || `${lat},${lng}`
+                };
+            }
+
+            function getDriverOrigin() {
+                const rawLat = parseFloat(driverLatInput?.value);
+                const rawLng = parseFloat(driverLngInput?.value);
+                const hasCoords = !Number.isNaN(rawLat) && !Number.isNaN(rawLng) && rawLat !== 0 && rawLng !== 0;
+                if (hasCoords) {
+                    return {
+                        lat: rawLat,
+                        lng: rawLng,
+                        gmapsOrigin: `${rawLat},${rawLng}`,
+                        hasCoords: true
+                    };
+                }
+                return {
+                    lat: null,
+                    lng: null,
+                    gmapsOrigin: '',
+                    hasCoords: false
+                };
+            }
+
+            function buildGoogleMapsRouteUrl() {
+                const origin = getDriverOrigin();
+                const dest = getDestinationInfo();
+                const url = new URL('https://www.google.com/maps/dir/');
+                url.searchParams.set('api', '1');
+                if (origin.hasCoords) {
+                    url.searchParams.set('origin', origin.gmapsOrigin);
+                }
+                url.searchParams.set('destination', dest.gmapsDestination);
+                url.searchParams.set('travelmode', 'driving');
+                return url.toString();
+            }
+
+            function refreshGoogleMapsLink() {
+                if (!openGoogleMapsNav) return;
+                openGoogleMapsNav.href = buildGoogleMapsRouteUrl();
+                openGoogleMapsNav.target = '_blank';
+                openGoogleMapsNav.rel = 'noopener noreferrer';
+            }
+
+            function openMapsWithLiveOrigin() {
+                if (isOpeningMaps) return;
+                isOpeningMaps = true;
+                setTimeout(() => { isOpeningMaps = false; }, 1000);
+
+                const immediateUrl = buildGoogleMapsRouteUrl();
+                refreshGoogleMapsLink();
+
+                // Open strictly in a new tab once; never navigate the current mission tab
+                window.open(immediateUrl, '_blank', 'noopener,noreferrer');
+
+                // Refresh GPS & ETA silently in the background without blocking navigation
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        (pos) => {
+                            if (driverLatInput) driverLatInput.value = pos.coords.latitude.toFixed(6);
+                            if (driverLngInput) driverLngInput.value = pos.coords.longitude.toFixed(6);
+                            recordLastGpsSync(pos.coords.latitude, pos.coords.longitude, new Date().toISOString());
+                            refreshGoogleMapsLink();
+                            computeEtaFromRoad();
+                        },
+                        () => { },
+                        { enableHighAccuracy: false, maximumAge: 15000, timeout: 2500 }
+                    );
+                }
+            }
+
+            function getAcceptedHospitalInfo(doc) {
+                if (!doc || doc.status === 'Completed') return null;
+
+                let storedAcc = null;
+                try {
+                    storedAcc = JSON.parse(localStorage.getItem(HOSPITAL_ACCEPTANCE_KEY) || 'null');
+                } catch (_) { }
+
+                const symptomsText = String(doc.symptoms || '');
+                const noteMatch = symptomsText.match(/Hospital Accepted:\s*([^(|\n]+?)(?:\s*\(([^)|\n]*)\))?(?=\s+has accepted|\s*\||$)/i);
+
+                const isAcceptedStatus = ['Accepted', 'Admitted'].includes(doc.status);
+                const matchesStoredAcc = Boolean(
+                    storedAcc &&
+                    storedAcc.status === 'Accepted' &&
+                    storedAcc.hospitalName &&
+                    (
+                        (storedAcc.requestId && String(storedAcc.requestId) === String(doc._id || '')) ||
+                        (storedAcc.phoneNumber && String(storedAcc.phoneNumber) === String(doc.phoneNumber || '')) ||
+                        (!storedAcc.requestId && !storedAcc.phoneNumber)
+                    )
+                );
+
+                if (!isAcceptedStatus && !noteMatch && !matchesStoredAcc) {
+                    return null;
+                }
+
+                const hospitalName =
+                    (matchesStoredAcc && storedAcc.hospitalName) ||
+                    (noteMatch && noteMatch[1].trim()) ||
+                    doc.assignedHospital ||
+                    '';
+
+                if (!hospitalName) return null;
+
+                const hospitalAddress =
+                    (matchesStoredAcc && storedAcc.hospitalAddress) ||
+                    (noteMatch && noteMatch[2] ? noteMatch[2].trim() : '') ||
+                    '';
+
+                return {
+                    hospitalName,
+                    hospitalAddress,
+                    destinationQuery: hospitalAddress
+                        ? `${hospitalName}, ${hospitalAddress}`
+                        : `${hospitalName}, Bengaluru`
+                };
+            }
+
+            function openPickupToHospitalGoogleMaps(doc, hospitalInfo) {
+                const dest = getDestinationInfo();
+                const origin = dest.addressText || `${dest.lat},${dest.lng}`;
+                const url = new URL('https://www.google.com/maps/dir/');
+                url.searchParams.set('api', '1');
+                url.searchParams.set('origin', origin);
+                url.searchParams.set('destination', hospitalInfo.destinationQuery);
+                url.searchParams.set('travelmode', 'driving');
+                window.open(url.toString(), '_blank', 'noopener,noreferrer');
+            }
+
+            function ensureHospitalTransferButton(doc, hospitalInfo) {
+                let btn = document.getElementById('openHospitalTransferMapBtn');
+
+                if (!hospitalInfo) {
+                    if (btn) btn.style.display = 'none';
+                    return;
+                }
+
+                if (!btn) {
+                    btn = document.createElement('button');
+                    btn.id = 'openHospitalTransferMapBtn';
+                    btn.type = 'button';
+                    btn.className = 'mt-2 ml-2 inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3.5 py-2 cursor-pointer transition';
+                    if (openGoogleMapsNav?.parentElement) {
+                        openGoogleMapsNav.parentElement.appendChild(btn);
+                    } else {
+                        driverChatForm?.parentElement?.appendChild(btn);
+                    }
+                }
+
+                btn.textContent = 'Route: Pickup → Hospital';
+                btn.title = `Open Google Maps from patient pickup to ${hospitalInfo.hospitalName}`;
+                btn.style.display = 'inline-flex';
+                btn.onclick = () => openPickupToHospitalGoogleMaps(doc, hospitalInfo);
+            }
+
+            function syncHospitalAcceptanceUi(doc) {
+                const hospitalInfo = getAcceptedHospitalInfo(doc);
+                ensureHospitalTransferButton(doc, hospitalInfo);
+
+                if (!hospitalInfo) return;
+
+                const notifyKey = `${doc._id || ''}:${hospitalInfo.hospitalName}`;
+                if (lastNotifiedHospitalAcceptanceKey !== notifyKey) {
+                    lastNotifiedHospitalAcceptanceKey = notifyKey;
+                    showFeedback(`Hospital Signal: ${hospitalInfo.hospitalName} accepted ${doc.patientName}. Ready for transfer.`);
+                }
+            }
+
+            function ensureDriverQuickActionButtons() {
+                document.getElementById('autoFillGmapsBtn')?.remove();
+
+                if (openGoogleMapsNav) {
+                    openGoogleMapsNav.textContent = 'Start Google Maps Route';
+                    refreshGoogleMapsLink();
+
+                    if (!openGoogleMapsNav.dataset.fastClickBound) {
+                        openGoogleMapsNav.dataset.fastClickBound = 'true';
+                        openGoogleMapsNav.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            e.stopImmediatePropagation();
+                            openMapsWithLiveOrigin();
+                        }, true);
+                    }
+                }
+
+                if (driverChatForm && !document.getElementById('sendEtaMessageBtn')) {
+                    const sendEtaBtn = document.createElement('button');
+                    sendEtaBtn.id = 'sendEtaMessageBtn';
+                    sendEtaBtn.type = 'button';
+                    sendEtaBtn.textContent = 'Send "Ambulance Reach in X Min"';
+                    sendEtaBtn.className = 'mt-2 inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 cursor-pointer transition';
+                    sendEtaBtn.addEventListener('click', async () => {
+                        await sendEtaMessageToPatient(true);
+                    });
+                    driverChatForm.parentElement?.insertBefore(sendEtaBtn, driverChatForm.nextSibling);
+                }
+            }
+
+            async function sendEtaMessageToPatient(isManual = false) {
+                if (!currentPatientDoc) return;
+                if (['Completed'].includes(currentPatientDoc.status)) return;
+
+                const mins = latestEtaMinutes !== null ? latestEtaMinutes : 5;
+                const distSuffix = latestDistanceKm !== null ? ` (${latestDistanceKm} km)` : '';
+                const messageText = currentPatientDoc.status === 'Arrived'
+                    ? 'Ambulance has reached your pickup location.'
+                    : `Ambulance reach in ${Math.max(1, mins)} min${distSuffix}`;
+
+                try {
+                    const res = await fetch(`/api/requests/${encodeURIComponent(requestId)}/note`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ note: messageText, sender: 'Driver' })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) return;
+                    lastAutoSentAt = Date.now();
+                    if (data.request) {
+                        currentPatientDoc = data.request;
+                        renderMessengerThread(driverMessengerFeed, data.request.symptoms, 'driver');
+                    }
+                    if (isManual) {
+                        showFeedback(`Sent: "${messageText}"`);
+                    }
+                } catch (_) { }
+            }
+
+            async function syncAutoArrivedIfWithin50m(distMeters) {
+                if (!currentPatientDoc) return;
+                if (!getDestinationInfo().hasExplicitCoords) return;
+                if (distMeters > SAME_POINT_THRESHOLD_METERS) return;
+                if (!AUTO_ARRIVE_ELIGIBLE_STATUSES.includes(currentPatientDoc.status)) return;
+                if (autoArrivedTriggered || autoArrivedInFlight) return;
+
+                autoArrivedInFlight = true;
+                try {
+                    const res = await fetch(`/api/requests/${encodeURIComponent(requestId)}/status`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ status: 'Arrived' })
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                        autoArrivedTriggered = true;
+                        latestEtaMinutes = 0;
+                        if (data.request) {
+                            currentPatientDoc = data.request;
+                            if (currentStageBadge) currentStageBadge.textContent = data.request.status;
+                        } else if (currentStageBadge) {
+                            currentStageBadge.textContent = 'Arrived';
+                        }
+                        await sendEtaMessageToPatient(false);
+                        showFeedback(`Within ${Math.round(distMeters)} m of pickup — status automatically synced to Arrived.`);
+                    }
+                } catch (_) {
+                } finally {
+                    autoArrivedInFlight = false;
+                }
+            }
+
+            function applyEtaDisplay(mins, distKm, isStationaryHold = false) {
+                latestEtaMinutes = mins;
+                latestDistanceKm = distKm;
+                if (routeDistanceEtaText) {
+                    routeDistanceEtaText.textContent = `Road Distance: ${distKm} km • ~${mins} min to Patient`;
+                }
+                if (nextTurnBanner) {
+                    const cadenceLabel = mins <= 5 ? 'every 1 min' : 'every 5 min';
+                    nextTurnBanner.textContent = isStationaryHold
+                        ? `Stationary lock active — ETA held at ${mins} min (Auto update: ${cadenceLabel})`
+                        : `Auto ETA update: ${cadenceLabel} (Current ETA: ${mins} min)`;
+                }
+            }
+
+            async function computeEtaFromRoad(forceRecalc = false) {
+                if (!currentPatientDoc) return;
+                const dest = getDestinationInfo();
+                const origin = getDriverOrigin();
+                refreshGoogleMapsLink();
+
+                if (!origin.hasCoords) return;
+
+                const distMeters = distanceMeters(origin.lat, origin.lng, dest.lat, dest.lng);
+                if (dest.hasExplicitCoords && distMeters <= SAME_POINT_THRESHOLD_METERS) {
+                    latestDistanceKm = '0.0';
+                    latestEtaMinutes = 0;
+                    saveEtaAnchor({
+                        lat: origin.lat,
+                        lng: origin.lng,
+                        destKey: dest.destKey,
+                        etaMinutes: 0,
+                        distanceKm: '0.0',
+                        anchoredAt: Date.now()
+                    });
+                    await syncAutoArrivedIfWithin50m(distMeters);
+                    if (routeDistanceEtaText) {
+                        routeDistanceEtaText.textContent = `Reached Pickup (${Math.round(distMeters)} m)`;
+                    }
+                    if (nextTurnBanner) {
+                        nextTurnBanner.textContent = 'Ambulance is at patient pickup location.';
+                    }
+                    return;
+                }
+
+                // If the driver hasn't moved beyond threshold for this destination, keep anchored ETA unchanged
+                if (
+                    !forceRecalc &&
+                    etaAnchor &&
+                    etaAnchor.destKey === dest.destKey &&
+                    Number.isFinite(Number(etaAnchor.etaMinutes)) &&
+                    Number(etaAnchor.etaMinutes) > 0
+                ) {
+                    const movedFromAnchor = distanceMeters(etaAnchor.lat, etaAnchor.lng, origin.lat, origin.lng);
+                    if (movedFromAnchor <= MOVEMENT_RECALC_THRESHOLD_METERS) {
+                        applyEtaDisplay(Number(etaAnchor.etaMinutes), etaAnchor.distanceKm, true);
+                        return;
+                    }
+                }
+
+                try {
+                    const url = `https://router.project-osrm.org/route/v1/driving/${origin.lng},${origin.lat};${dest.lng},${dest.lat}?overview=false`;
+                    const res = await fetch(url);
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    const route = data.routes?.[0];
+                    if (!route) return;
+
+                    const distKm = (route.distance / 1000).toFixed(1);
+                    const mins = Math.max(1, Math.round(route.duration / 60));
+
+                    saveEtaAnchor({
+                        lat: origin.lat,
+                        lng: origin.lng,
+                        destKey: dest.destKey,
+                        etaMinutes: mins,
+                        distanceKm: distKm,
+                        anchoredAt: Date.now()
+                    });
+                    applyEtaDisplay(mins, distKm, false);
+                } catch (_) { }
+            }
+
+            function startAutoEtaLoop() {
+                if (autoEtaTimer) clearInterval(autoEtaTimer);
+                autoEtaTimer = setInterval(async () => {
+                    if (!currentPatientDoc) return;
+                    if (!['En Route', 'Dispatched'].includes(currentPatientDoc.status)) return;
+
+                    await computeEtaFromRoad(false);
+                    if (latestEtaMinutes === null || latestEtaMinutes <= 0) return;
+
+                    const intervalMs = latestEtaMinutes <= 5 ? 60 * 1000 : 5 * 60 * 1000;
+                    if (Date.now() - lastAutoSentAt >= intervalMs) {
+                        await sendEtaMessageToPatient(false);
+                    }
+                }, 15000);
+            }
+
+            async function pushGpsToMongo(lat, lng) {
+                const res = await fetch(`/api/requests/${encodeURIComponent(requestId)}/location`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ lat, lng })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Failed to sync GPS');
+                driverLatInput.value = Number(lat).toFixed(6);
+                driverLngInput.value = Number(lng).toFixed(6);
+                recordLastGpsSync(lat, lng, new Date().toISOString());
+                if (data.request) currentPatientDoc = data.request;
+                await computeEtaFromRoad(false);
+            }
+
+            async function renderDoc(doc) {
+                currentPatientDoc = doc;
+                if (doc.status === 'Arrived' || doc.status === 'Completed') {
+                    autoArrivedTriggered = true;
+                }
+                if (patientNameHeading) patientNameHeading.textContent = doc.patientName;
+                if (missionPriorityBadge) missionPriorityBadge.textContent = `Priority ${doc.priorityScore || 7}/10`;
+                if (emergencyTypeText) emergencyTypeText.textContent = doc.emergencyType;
+                if (currentStageBadge) currentStageBadge.textContent = doc.status;
+                if (patientAddressText) patientAddressText.textContent = doc.address;
+                if (patientPhoneText) patientPhoneText.textContent = doc.phoneNumber;
+
+                if (doc.ambulanceLocation?.lat && doc.ambulanceLocation?.lng) {
+                    const mLat = Number(doc.ambulanceLocation.lat);
+                    const mLng = Number(doc.ambulanceLocation.lng);
+                    if (!driverLatInput.value) driverLatInput.value = mLat.toFixed(6);
+                    if (!driverLngInput.value) driverLngInput.value = mLng.toFixed(6);
+                    recordLastGpsSync(mLat, mLng, doc.updatedAt);
+                }
+
+                renderMessengerThread(driverMessengerFeed, doc.symptoms, 'driver');
+
+                if (doc.phoneNumber) {
+                    const cleanTel = doc.phoneNumber.replace(/\s+/g, '');
+                    callPatientBtn.href = `tel:${cleanTel}`;
+                }
+
+                ensureDriverQuickActionButtons();
+                syncHospitalAcceptanceUi(doc);
+                await computeEtaFromRoad(false);
+            }
+
+            async function loadInitialMissionDetails() {
+                try {
+                    const res = await fetch(`/api/requests/${encodeURIComponent(requestId)}`);
+                    if (!res.ok) return;
+                    const doc = await res.json();
+                    await renderDoc(doc);
+                } catch (_) {
+                    if (!navigator.onLine) setDriverStreamStatus('offline');
+                }
+            }
+
+            function connectDriverStream() {
+                if (eventSource) {
+                    eventSource.close();
+                    eventSource = null;
+                }
+                if (reconnectTimer) {
+                    clearTimeout(reconnectTimer);
+                    reconnectTimer = null;
+                }
+                if (!navigator.onLine) {
+                    setDriverStreamStatus('offline');
+                    return;
+                }
+
+                setDriverStreamStatus('reconnecting');
+                eventSource = new EventSource(`/api/requests/${encodeURIComponent(requestId)}/stream`);
+
+                eventSource.onopen = () => {
+                    setDriverStreamStatus('live');
+                };
+
+                eventSource.addEventListener('request-update', async (event) => {
+                    setDriverStreamStatus('live');
+                    try {
+                        const doc = JSON.parse(event.data);
+                        await renderDoc(doc);
+                    } catch (_) { }
+                });
+
+                eventSource.onerror = () => {
+                    if (!navigator.onLine) {
+                        setDriverStreamStatus('offline');
+                        return;
+                    }
+                    setDriverStreamStatus('reconnecting');
+                    if (eventSource) {
+                        eventSource.close();
+                        eventSource = null;
+                    }
+                    reconnectTimer = setTimeout(() => {
+                        loadInitialMissionDetails();
+                        connectDriverStream();
+                    }, 2500);
+                };
+            }
+
+            window.addEventListener('online', () => {
+                loadInitialMissionDetails();
+                connectDriverStream();
+            });
+
+            window.addEventListener('offline', () => {
+                setDriverStreamStatus('offline');
+            });
+
+            window.addEventListener('storage', (e) => {
+                if (e.key === HOSPITAL_ACCEPTANCE_KEY && currentPatientDoc) {
+                    syncHospitalAcceptanceUi(currentPatientDoc);
+                }
+            });
+
+            driverChatForm?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const text = driverMessengerInput?.value.trim();
+                if (!text) {
+                    showFeedback('Type a message before sending.', true);
+                    return;
+                }
+                try {
+                    const res = await fetch(`/api/requests/${encodeURIComponent(requestId)}/note`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ note: text, sender: 'Driver' })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Failed to send message.');
+                    driverMessengerInput.value = '';
+                    if (data.request) await renderDoc(data.request);
+                    showFeedback('Message sent to patient.');
+                } catch (err) {
+                    showFeedback(err.message, true);
+                }
+            });
+
+            sendManualGpsBtn?.addEventListener('click', async () => {
+                const lat = parseFloat(driverLatInput.value);
+                const lng = parseFloat(driverLngInput.value);
+                if (Number.isNaN(lat) || Number.isNaN(lng)) return;
+                try {
+                    await pushGpsToMongo(lat, lng);
+                    showFeedback(`Coordinates synced (${lat.toFixed(5)}, ${lng.toFixed(5)}).`);
+                } catch (err) {
+                    showFeedback(err.message, true);
+                }
+            });
+
+            toggleLiveWatchBtn?.addEventListener('click', () => {
+                if (geoWatchId !== null) {
+                    navigator.geolocation.clearWatch(geoWatchId);
+                    geoWatchId = null;
+                    toggleLiveWatchBtn.textContent = 'Stream Real Device GPS (Live)';
+                    updateGpsModeBadge(false);
+                    showFeedback('Stopped live device GPS stream.');
+                    return;
+                }
+                if (!navigator.geolocation) {
+                    showFeedback('Device geolocation is unavailable in this browser.', true);
+                    return;
+                }
+                toggleLiveWatchBtn.textContent = 'Stop Live GPS Stream';
+                updateGpsModeBadge(true);
+                showFeedback('Streaming real device GPS to patient tracker...');
+                geoWatchId = navigator.geolocation.watchPosition(
+                    async (pos) => {
+                        try {
+                            await pushGpsToMongo(pos.coords.latitude, pos.coords.longitude);
+                        } catch (_) { }
+                    },
+                    () => {
+                        updateGpsModeBadge(false);
+                        showFeedback('Unable to read device GPS permission.', true);
+                    },
+                    { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
+                );
+            });
+
+            document.querySelectorAll('.stage-btn').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    const nextStatus = btn.dataset.status;
+                    try {
+                        const res = await fetch(`/api/requests/${encodeURIComponent(requestId)}/status`, {
+                            method: 'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ status: nextStatus })
+                        });
+                        const data = await res.json();
+                        if (!res.ok) throw new Error(data.error || 'Could not update status');
+
+                        if (nextStatus === 'Arrived' || nextStatus === 'Completed') {
+                            autoArrivedTriggered = true;
+                        }
+                        if (nextStatus === 'Completed') {
+                            lastNotifiedHospitalAcceptanceKey = '';
+                            document.getElementById('openHospitalTransferMapBtn')?.remove();
+                            localStorage.removeItem(gpsStorageKey);
+                            sessionStorage.removeItem(etaAnchorStorageKey);
+                            sessionStorage.removeItem('lifeflowActiveRequestId');
+                            if (String(localStorage.getItem('lifeflowActiveRequestId') || '') === String(requestId)) {
+                                localStorage.removeItem('lifeflowActiveRequestId');
+                            }
+                            localStorage.removeItem('lifeflowPatientSubmittedHospitalLock');
+                            localStorage.removeItem(HOSPITAL_ACCEPTANCE_KEY);
+                            if (geoWatchId !== null) navigator.geolocation.clearWatch(geoWatchId);
+                            if (autoEtaTimer) clearInterval(autoEtaTimer);
+                            if (reconnectTimer) clearTimeout(reconnectTimer);
+                            if (eventSource) eventSource.close();
+                            window.location.href = '/driver.html';
+                            return;
+                        }
+                        showFeedback(`Mission updated to "${nextStatus}".`);
+                        if (data.request) await renderDoc(data.request);
+                    } catch (err) {
+                        showFeedback(err.message, true);
+                    }
+                });
+            });
+
+            window.addEventListener('beforeunload', () => {
+                if (autoEtaTimer) clearInterval(autoEtaTimer);
+                if (reconnectTimer) clearTimeout(reconnectTimer);
+                if (eventSource) eventSource.close();
+            });
+
+            restoreSavedGpsOnLoad();
+            hideMapArea();
+            ensureDriverQuickActionButtons();
+            loadInitialMissionDetails();
+            connectDriverStream();
+            startAutoEtaLoop();
+        })();
+    </script>
+</body>
+
+</html>

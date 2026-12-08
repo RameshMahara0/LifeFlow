@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeFlow - Live Ambulance &amp; Hospital Gallery</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="text-gray-800 font-sans bg-gray-50 flex flex-col min-h-screen justify-between">
+    <!-- Top Header -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <a href="/index.html" class="text-xl font-bold text-red-600 tracking-tight">LifeFlow</a>
+                <span id="sseConnectionBadge"
+                    class="inline-flex items-center gap-1.5 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                    <span id="sseDot" class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+                    <span id="sseStatusLabel">Live SSE Ready</span>
+                </span>
+            </div>
+
+            <div class="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm">
+                <a href="/patient.html" class="text-gray-600 hover:text-gray-900">← New Dispatch</a>
+                <a href="/index.html" class="text-gray-600 hover:text-gray-900">Hub</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hospital Acceptance Toast Notification -->
+    <div id="hospitalAcceptedPopup"
+        class="hidden fixed top-18 right-5 z-50 max-w-sm w-[calc(100%-2.5rem)] bg-emerald-950 text-white border-2 border-emerald-400 rounded-2xl shadow-2xl p-4 transition-all">
+        <div class="flex items-start gap-3">
+            <div
+                class="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center text-sm shrink-0 font-extrabold">
+                ✓
+            </div>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                        Hospital Acceptance Confirmed
+                    </span>
+                    <button type="button" id="dismissHospitalPopupBtn"
+                        class="text-emerald-200 hover:text-white text-xs cursor-pointer">✕</button>
+                </div>
+                <p id="hospitalPopupTitle" class="text-sm font-bold text-white mt-0.5">
+                    Hospital accepted your admission signal!
+                </p>
+                <p id="hospitalPopupSub" class="text-xs text-emerald-100 mt-0.5">
+                    Your emergency intake slot is confirmed. Other hospital forms are now locked.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Near-Pickup Arrival Popup Toast -->
+    <div id="nearPickupPopup"
+        class="hidden fixed bottom-5 right-5 z-50 max-w-sm w-[calc(100%-2.5rem)] bg-gray-900 text-white border border-emerald-400/60 rounded-2xl shadow-2xl p-4 transition-all">
+        <div class="flex items-start gap-3">
+            <div
+                class="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center text-sm shrink-0 font-bold">
+                LIVE
+            </div>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+                        Ambulance Arrival Alert
+                    </span>
+                    <button type="button" id="dismissNearPopupBtn"
+                        class="text-gray-400 hover:text-white text-xs cursor-pointer">✕</button>
+                </div>
+                <p id="nearPickupTitle" class="text-sm font-bold text-white mt-0.5">
+                    Your ride has reached your location!
+                </p>
+                <p id="nearPickupSub" class="text-xs text-gray-300 mt-0.5">
+                    Green arrival zone active on map. Source and destination are at the same spot.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+        <!-- Lookup Strip -->
+        <section
+            class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <h1 class="text-lg sm:text-xl font-bold text-gray-900">Live Ambulance &amp; Responder Tracking</h1>
+                <p id="missionSubheadline" class="text-xs text-gray-500 mt-0.5">
+                    Connected via live push stream (SSE) with automatic reconnect.
+                </p>
+            </div>
+            <div class="flex gap-2">
+                <input id="lookupPhoneInput" type="tel" placeholder="Track by phone number"
+                    class="px-3 py-2 border border-gray-300 rounded-lg text-xs">
+                <button type="button" id="lookupPhoneBtn"
+                    class="bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold px-4 py-2 rounded-lg cursor-pointer">
+                    Load Case
+                </button>
+            </div>
+        </section>
+
+        <!-- Driver Details + Call Option -->
+        <section class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-red-600">Assigned Responder
+                        Unit</span>
+                    <h2 id="driverNameTitle" class="text-xl font-bold text-gray-900 mt-0.5">Waiting for Responder...
+                    </h2>
+                </div>
+                <span id="missionStatusPill"
+                    class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800">
+                    Pending
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div class="p-3 rounded-xl bg-gray-50 border border-gray-200">
+                    <span class="text-gray-400 block">Ambulance Vehicle</span>
+                    <strong id="driverVehicleText" class="text-gray-900 text-sm mt-0.5 block">—</strong>
+                </div>
+                <div class="p-3 rounded-xl bg-gray-50 border border-gray-200">
+                    <span class="text-gray-400 block">Unit Category</span>
+                    <strong id="driverTypeText" class="text-gray-900 text-sm mt-0.5 block">—</strong>
+                </div>
+                <div class="p-3 rounded-xl bg-gray-50 border border-gray-200">
+                    <span class="text-gray-400 block">Responder Phone</span>
+                    <strong id="driverPhoneText" class="text-gray-900 text-sm mt-0.5 block">—</strong>
+                </div>
+            </div>
+
+            <div class="pt-1">
+                <a id="callDriverBtn" href="#"
+                    class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-6 py-3 rounded-xl transition">
+                    Call Driver Directly
+                </a>
+            </div>
+        </section>
+
+        <!-- WhatsApp-Style Chat Box -->
+        <section class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 bg-[#075e54] text-white flex items-center justify-between">
+                <div>
+                    <h2 class="text-sm sm:text-base font-bold">Live Chat with Driver</h2>
+                    <p id="chatDateHeader" class="text-[11px] text-emerald-100">WhatsApp-style live thread</p>
+                </div>
+                <span class="text-[11px] font-semibold bg-white/15 px-2.5 py-0.5 rounded-full">Patient View</span>
+            </div>
+
+            <div id="patientThreadFeed" class="h-72 overflow-y-auto px-4 py-4 bg-[#efeae2] space-y-2.5">
+                <p class="text-xs text-gray-500 text-center py-10">No messages yet.</p>
+            </div>
+
+            <form id="patientChatForm" class="p-3 bg-[#f0f2f5] border-t border-gray-200 flex items-center gap-2">
+                <input id="messengerInput" type="text" autocomplete="off" placeholder="Type a message..."
+                    class="flex-1 px-4 py-2.5 bg-white border border-gray-300 rounded-full text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                <button type="submit" id="sendMessengerBtn"
+                    class="bg-[#075e54] hover:bg-[#064e46] text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-full shrink-0 cursor-pointer">
+                    Send
+                </button>
+            </form>
+            <p id="suggestionStatus" class="text-xs px-5 py-2 hidden"></p>
+        </section>
+
+        <!-- Real-Time Moving Ambulance Map + Green Proximity Zone -->
+        <section class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                    <h2 class="text-base font-bold text-gray-900">Real-Time Driver Location Map</h2>
+                    <p id="liveGpsTelemetryText" class="text-xs text-gray-500">
+                        Waiting for real GPS coordinates from the driver's device...
+                    </p>
+                </div>
+                <span id="liveEtaBadge"
+                    class="text-xs font-bold text-red-700 bg-red-50 border border-red-200 px-3 py-1 rounded-full">
+                    Awaiting Live GPS
+                </span>
+            </div>
+
+            <div id="realTimeAmbulanceMap" class="w-full h-80 rounded-xl border border-gray-200 z-10"></div>
+        </section>
+
+        <!-- 10 Basavanagudi 24/7 Network Hospitals -->
+        <section id="hospital-gallery"
+            class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 sm:p-8 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Basavanagudi 24/7 Network
+                    </p>
+                    <h2 class="text-lg font-bold text-gray-900 mt-0.5">10 Network Hospitals — Click an Available Card to
+                        Send Signal</h2>
+                    <p class="text-xs text-gray-500 mt-0.5">
+                        Hospitals with <strong>0 beds free</strong> are marked in red and disabled. Once you submit a
+                        signal or a hospital accepts it, all other hospital forms lock automatically.
+                    </p>
+                </div>
+                <span id="reservedHospitalBanner"
+                    class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full hidden"></span>
+            </div>
+
+            <!-- Live Signal Lock / Acceptance Banner -->
+            <div id="hospitalLockStatusCard"
+                class="hidden rounded-2xl border-2 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="hospitalLockBadge"
+                            class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">
+                            Signal Active — Forms Locked
+                        </span>
+                        <span id="hospitalLockTime" class="text-[11px] text-gray-500"></span>
+                    </div>
+                    <h3 id="hospitalLockTitle" class="text-base sm:text-lg font-extrabold text-gray-900">
+                        Signal Sent to Hospital
+                    </h3>
+                    <p id="hospitalLockSubtitle" class="text-xs sm:text-sm text-gray-700">
+                        Waiting for hospital desk confirmation. You cannot submit another hospital form while this
+                        request is active.
+                    </p>
+                </div>
+            </div>
+
+            <div id="hospitalGalleryGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <p class="text-xs text-gray-400">Loading 10 Basavanagudi hospitals...</p>
+            </div>
+
+            <!-- Selected Hospital Detail Panel + Triage & Admission Form -->
+            <div id="selectedHospitalWorkspace"
+                class="hidden border-2 border-teal-700/30 bg-slate-50/80 rounded-2xl p-5 sm:p-7 space-y-6">
+                <div class="flex flex-wrap items-start justify-between gap-4 border-b border-gray-200 pb-4">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Selected Hospital
+                            Profile</span>
+                        <h3 id="detailHospitalName" class="text-xl sm:text-2xl font-extrabold text-gray-900 mt-0.5">—
+                        </h3>
+                        <p id="detailHospitalAddress" class="text-xs sm:text-sm text-gray-600 mt-1">—</p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="detailBedPill"
+                            class="text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800">
+                            0 / 0 Beds Available
+                        </span>
+                        <button type="button" id="closeHospitalDetailBtn"
+                            class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 cursor-pointer">
+                            Close
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Rich Hospital Details Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs">
+                    <div class="bg-white border border-gray-200 rounded-xl p-3.5">
+                        <span class="font-bold uppercase tracking-wider text-gray-400 text-[10px] block mb-1">Key
+                            Features &amp; Care</span>
+                        <p id="detailFeatures" class="text-gray-800 font-medium leading-relaxed">—</p>
+                    </div>
+                    <div class="bg-white border border-gray-200 rounded-xl p-3.5">
+                        <span class="font-bold uppercase tracking-wider text-gray-400 text-[10px] block mb-1">Available
+                            Tests &amp; Diagnostics</span>
+                        <p id="detailTests" class="text-gray-800 font-medium leading-relaxed">—</p>
+                    </div>
+                    <div class="bg-white border border-gray-200 rounded-xl p-3.5">
+                        <span class="font-bold uppercase tracking-wider text-gray-400 text-[10px] block mb-1">Doctors
+                            &amp; Specialists</span>
+                        <p id="detailDoctors" class="text-gray-800 font-medium leading-relaxed">—</p>
+                    </div>
+                    <div class="bg-white border border-gray-200 rounded-xl p-3.5">
+                        <span class="font-bold uppercase tracking-wider text-gray-400 text-[10px] block mb-1">Emergency
+                            Helpline &amp; Hours</span>
+                        <p id="detailContactHours" class="text-gray-800 font-medium leading-relaxed">—</p>
+                    </div>
+                    <div class="bg-white border border-gray-200 rounded-xl p-3.5">
+                        <span class="font-bold uppercase tracking-wider text-gray-400 text-[10px] block mb-1">Ward &amp;
+                            Bed Breakdown</span>
+                        <p id="detailBedBreakdown" class="text-gray-800 font-medium leading-relaxed">—</p>
+                    </div>
+                    <div class="bg-white border border-gray-200 rounded-xl p-3.5">
+                        <span class="font-bold uppercase tracking-wider text-gray-400 text-[10px] block mb-1">Official
+                            Email Domain</span>
+                        <p id="detailDomains" class="text-gray-800 font-medium leading-relaxed">—</p>
+                    </div>
+                </div>
+
+                <!-- Hospital Triage & Admission Signal Form -->
+                <div id="hospitalSignalFormWrapper"
+                    class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3 mb-4">
+                        <div>
+                            <h4 class="text-base sm:text-lg font-bold text-gray-900">
+                                Send Admission &amp; Triage Signal to <span id="formTargetHospitalName"
+                                    class="text-teal-700">Hospital</span>
+                            </h4>
+                            <p class="text-xs text-gray-500 mt-0.5">
+                                Submitting sends your details directly to this hospital's desk and locks other hospital
+                                forms.
+                            </p>
+                        </div>
+                        <button type="button" id="clearHospitalFormBtn"
+                            class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 cursor-pointer">
+                            Clear Form
+                        </button>
+                    </div>
+
+                    <form id="hospitalSignalForm" class="space-y-5">
+                        <!-- 1. PATIENT DETAILS -->
+                        <div class="space-y-3">
+                            <div class="text-xs font-extrabold tracking-wide text-gray-900 uppercase">1. Patient Details
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                                <div>
+                                    <label for="hfFullName" class="block text-xs font-semibold text-gray-700 mb-1">Full
+                                        Name *</label>
+                                    <input type="text" id="hfFullName" required placeholder="Patient full name"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm">
+                                </div>
+                                <div>
+                                    <label for="hfAgeDob" class="block text-xs font-semibold text-gray-700 mb-1">Age /
+                                        DOB</label>
+                                    <input type="text" id="hfAgeDob" placeholder="e.g., 34 yrs or 12/04/1992"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm">
+                                </div>
+                                <div>
+                                    <label for="hfGender"
+                                        class="block text-xs font-semibold text-gray-700 mb-1">Gender</label>
+                                    <select id="hfGender"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm bg-white">
+                                        <option value="">Select gender</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                                <div>
+                                    <label for="hfBloodGroup"
+                                        class="block text-xs font-semibold text-gray-700 mb-1">Blood Group</label>
+                                    <select id="hfBloodGroup"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm bg-white">
+                                        <option value="Unknown">Unknown / Crossmatch Pending</option>
+                                        <option value="O+">O+</option>
+                                        <option value="O-">O−</option>
+                                        <option value="A+">A+</option>
+                                        <option value="A-">A−</option>
+                                        <option value="B+">B+</option>
+                                        <option value="B-">B−</option>
+                                        <option value="AB+">AB+</option>
+                                        <option value="AB-">AB−</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="hfContactNumber"
+                                        class="block text-xs font-semibold text-gray-700 mb-1">Contact Number *</label>
+                                    <input type="text" id="hfContactNumber" required placeholder="10-digit phone number"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm">
+                                </div>
+                                <div>
+                                    <label for="hfArrivalTime"
+                                        class="block text-xs font-semibold text-gray-700 mb-1">Arrival / ETA
+                                        Time</label>
+                                    <input type="text" id="hfArrivalTime" placeholder="e.g., 09:15 PM"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. EMERGENCY CONTACT -->
+                        <div class="space-y-3 pt-3 border-t border-gray-100">
+                            <div class="text-xs font-extrabold tracking-wide text-gray-900 uppercase">2. Emergency
+                                Contact</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                                <div>
+                                    <label for="hfEcName"
+                                        class="block text-xs font-semibold text-gray-700 mb-1">Name</label>
+                                    <input type="text" id="hfEcName" placeholder="Emergency contact name"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm">
+                                </div>
+                                <div>
+                                    <label for="hfEcRelationship"
+                                        class="block text-xs font-semibold text-gray-700 mb-1">Relationship</label>
+                                    <input type="text" id="hfEcRelationship" placeholder="e.g., Parent, Spouse, Sibling"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm">
+                                </div>
+                                <div>
+                                    <label for="hfEcPhone"
+                                        class="block text-xs font-semibold text-gray-700 mb-1">Phone</label>
+                                    <input type="text" id="hfEcPhone" placeholder="Emergency contact phone"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. TRIAGE & SYMPTOMS -->
+                        <div class="space-y-3.5 pt-3 border-t border-gray-100">
+                            <div class="text-xs font-extrabold tracking-wide text-gray-900 uppercase">3. Triage &amp;
+                                Symptoms</div>
+                            <div>
+                                <label for="hfChiefComplaint"
+                                    class="block text-xs font-semibold text-gray-700 mb-1">Chief Complaint *</label>
+                                <input type="text" id="hfChiefComplaint" required
+                                    placeholder="Primary reason for emergency visit"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700">Pain Level (1 = Minimal, 10 =
+                                    Severe)</label>
+                                <input type="hidden" id="hfPainLevel" value="5" />
+                                <div id="hfPainScale" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5 mt-1.5"></div>
+                                <div class="flex justify-between text-[11px] text-gray-500 mt-1">
+                                    <span>Minimal</span>
+                                    <span>Severe</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">Triage Priority</label>
+                                <div class="flex gap-5 flex-wrap">
+                                    <label
+                                        class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-gray-800 cursor-pointer">
+                                        <input type="checkbox" name="hfPriority" value="Critical"
+                                            class="w-4 h-4 accent-teal-700" /> Critical
+                                    </label>
+                                    <label
+                                        class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-gray-800 cursor-pointer">
+                                        <input type="checkbox" name="hfPriority" value="Urgent" checked
+                                            class="w-4 h-4 accent-teal-700" /> Urgent
+                                    </label>
+                                    <label
+                                        class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-gray-800 cursor-pointer">
+                                        <input type="checkbox" name="hfPriority" value="Non-Urgent"
+                                            class="w-4 h-4 accent-teal-700" /> Non-Urgent
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div>
+                                    <label for="hfAllergies"
+                                        class="block text-xs font-semibold text-gray-700 mb-1">Allergies</label>
+                                    <input type="text" id="hfAllergies" placeholder="Known drug or food allergies"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm">
+                                </div>
+                                <div>
+                                    <label for="hfCurrentMedications"
+                                        class="block text-xs font-semibold text-gray-700 mb-1">Current
+                                        Medications</label>
+                                    <input type="text" id="hfCurrentMedications" placeholder="Ongoing medications"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4. CONSENT FOR EMERGENCY TREATMENT -->
+                        <div class="space-y-3 pt-3 border-t border-gray-100">
+                            <div class="text-xs font-extrabold tracking-wide text-gray-900 uppercase">4. Consent for
+                                Emergency Treatment</div>
+                            <div
+                                class="bg-gray-50 border border-gray-200 rounded-xl p-3.5 text-xs text-gray-700 space-y-1.5">
+                                <p>
+                                    I authorize the medical staff to provide necessary emergency assessment and
+                                    treatment. I acknowledge the medical team's emergency care and ongoing clinical
+                                    management based on the triage details and current medications provided.
+                                </p>
+                                <p class="font-semibold text-teal-700">
+                                    Physical signatures will be collected upon arrival at the hospital desk.
+                                </p>
+                            </div>
+                            <div class="max-w-xs">
+                                <label for="hfConsentDate" class="block text-xs font-semibold text-gray-700 mb-1">Intake
+                                    Date</label>
+                                <input type="date" id="hfConsentDate"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm">
+                            </div>
+                            <div class="pt-3">
+                                <div class="border-b-2 border-gray-700 h-6 w-full"></div>
+                                <div
+                                    class="flex justify-between gap-2 text-xs font-semibold text-gray-700 mt-1.5 flex-wrap">
+                                    <span>Patient / Attendant</span>
+                                    <span>Hospital Duty Staff</span>
+                                    <span>Attending / Triage Physician</span>
+                                </div>
+                                <div class="text-[11px] text-gray-500 mt-1">
+                                    Patient / Desk Side &nbsp;|&nbsp; Clinical Side
+                                </div>
+                            </div>
+                        </div>
+
+                        <p id="hospitalSignalStatus" class="text-xs hidden"></p>
+
+                        <div class="flex justify-end pt-1">
+                            <button type="submit" id="sendHospitalSignalBtn"
+                                class="bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-bold px-6 py-3 rounded-xl transition cursor-pointer">
+                                Submit &amp; Send Signal to Hospital
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-white border-t border-gray-200 py-4 px-4 text-center text-xs text-gray-400">
+        © 2026 LifeFlow Emergency Dispatch Grid — Bengaluru Node
+    </footer>
+
+    <script>
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function isHospitalFormSummaryLine(line) {
+            const cleaned = String(line || '')
+                .replace(/^\[(Driver|Patient|Driver Reply|Patient Note)\s*([^\]]*)\]:\s*/i, '')
+                .trim();
+
+            return /^(Age\/DOB:|Gender:|Blood Group:|Arrival\/ETA:|Emergency Contact:|Pain:|Priority:|Tests\s*&\s*Scans:|Doctor Test Note:|Allergies:|Meds:|Consent Logged\b|\[HOSPITAL_SIGNAL\])/i.test(cleaned);
+        }
+
+        function renderMessengerThread(containerEl, rawSymptoms, viewerRole) {
+            if (!containerEl) return;
+            const role = viewerRole === 'driver' ? 'driver' : 'patient';
+            const text = String(rawSymptoms || '').trim();
+
+            if (!text) {
+                containerEl.innerHTML = '<p class="text-xs text-gray-400 text-center py-10">No messages yet.</p>';
+                return;
+            }
+
+            const parts = text
+                .split(/\n|\s+\|\s+/)
+                .map((s) => s.trim())
+                .filter((line) => Boolean(line) && !isHospitalFormSummaryLine(line));
+
+            if (!parts.length) {
+                containerEl.innerHTML = '<p class="text-xs text-gray-400 text-center py-10">No messages yet.</p>';
+                return;
+            }
+
+            containerEl.innerHTML = parts.map((line) => {
+                const match = line.match(/^\[(Driver|Patient|Driver Reply|Patient Note)\s*([^\]]*)\]:\s*(.*)$/i);
+                if (match) {
+                    const msgSender = match[1].toLowerCase().startsWith('driver') ? 'driver' : 'patient';
+                    const timeLabel = match[2] ? match[2].trim() : '';
+                    const bodyText = escapeHtml(match[3]);
+                    const isSentByMe = msgSender === role;
+
+                    if (isSentByMe) {
+                        return `
+                            <div class="w-full flex justify-end">
+                                <div class="max-w-[76%] rounded-2xl rounded-tr-xs px-3.5 py-2 bg-[#dcf8c6] text-gray-900 border border-[#b9e69a] shadow-2xs">
+                                    <p class="text-sm leading-snug break-words">${bodyText}</p>
+                                    <div class="text-[10px] text-gray-600 text-right mt-1">
+                                        ${timeLabel ? escapeHtml(timeLabel) : 'Sent'}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    return `
+                        <div class="w-full flex justify-start">
+                            <div class="max-w-[76%] rounded-2xl rounded-tl-xs px-3.5 py-2 bg-white text-gray-900 border border-gray-200 shadow-2xs">
+                                <div class="text-[10px] font-bold ${msgSender === 'driver' ? 'text-red-600' : 'text-blue-600'} mb-0.5">
+                                    ${msgSender === 'driver' ? 'Driver' : 'Patient'}
+                                </div>
+                                <p class="text-sm leading-snug break-words">${bodyText}</p>
+                                ${timeLabel ? `<div class="text-[10px] text-gray-400 text-right mt-1">${escapeHtml(timeLabel)}</div>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="w-full flex justify-start">
+                        <div class="max-w-[76%] rounded-2xl rounded-tl-xs px-3.5 py-2 bg-white text-gray-900 border border-gray-200 shadow-2xs">
+                            <div class="text-[10px] font-bold text-amber-700 mb-0.5">Initial Note</div>
+                            <p class="text-sm leading-snug break-words">${escapeHtml(line)}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            containerEl.scrollTop = containerEl.scrollHeight;
+        }
+
+        (function initPatientTrackingPage() {
+            const DEFAULT_PICKUP = { lat: 12.9421, lng: 77.5683 };
+            const HOSPITAL_SIGNAL_STORAGE_KEY = 'lifeflowHospitalIncomingSignals';
+            const HOSPITAL_ACCEPTANCE_KEY = 'lifeflowHospitalAcceptanceState';
+            const SUBMITTED_HOSPITAL_LOCK_KEY = 'lifeflowPatientSubmittedHospitalLock';
+
+            const BASAVANAGUDI_HOSPITALS_META = [
+                {
+                    name: 'The Bangalore Hospital',
+                    badge: '24/7 Multi-Specialty & Surgical',
+                    address: 'No. 202, Rashtriya Vidyalaya Road, Basavanagudi, Bengaluru 560004',
+                    phone: '+91 80 4118 8000',
+                    hours: '24/7 Emergency & Casualty',
+                    doctors: 'Dr. Ramesh Shetty (Internal Medicine), Dr. Priya Kulkarni (General Surgery), Dr. Vivek Hegde (Orthopedics)',
+                    features: '24/7 Emergency Wing, Surgical & ICU Care, Day-Care Procedures, Ambulance Bay',
+                    tests: ['ECG', 'X-Ray', 'Blood Panel (CBC)', 'RFT / LFT Lab', 'Blood Sugar / HbA1c', 'Pre-Op Surgical Panel'],
+                    domains: ['bangalorehospital.co.in', 'bangalorehospital.org'],
+                    defaultTotalBeds: 120,
+                    defaultAvailBeds: 24,
+                    location: { lat: 12.9416, lng: 77.5754 }
+                },
+                {
+                    name: 'Bharathi Multispeciality Hospital',
+                    badge: '24/7 Multispeciality & Renal Care',
+                    address: 'No. 42/77, South End Road, Tata Silk Farm, Basavanagudi, Bengaluru 560004',
+                    phone: '+91 80 2667 4500',
+                    hours: '24/7 Emergency & Dialysis Unit',
+                    doctors: 'Dr. Anand Gowda (Nephrology & Critical Care), Dr. Sandhya Menon (General Medicine), Dr. Karthik Rao (Trauma)',
+                    features: '24/7 ER, Dialysis & Renal Support, Critical Care Ward, Rapid Admission Desk',
+                    tests: ['ECG', 'X-Ray', 'Pathology Blood Panel', 'Renal / Dialysis Panel', 'Ultrasound (USG)', 'Surgical Pre-Op Panel'],
+                    domains: ['bharathihosp.com', 'bharathihospital.in'],
+                    defaultTotalBeds: 85,
+                    defaultAvailBeds: 18,
+                    location: { lat: 12.9388, lng: 77.5742 }
+                },
+                {
+                    name: 'KIMS Hospital (Kempegowda Institute of Medical Sciences)',
+                    badge: 'Level-1 Trauma & Teaching ER',
+                    address: 'Krishna Rajendra Road (K.R. Road), Basavanagudi, Bengaluru 560004',
+                    phone: '+91 80 2669 3700',
+                    hours: '24/7 Level-1 Trauma & Blood Bank',
+                    doctors: 'Dr. Prakash Belawadi (Emergency & Trauma), Dr. Sunita Deshmukh (Neuro & Medicine), Dr. Mohan Naik (Surgery)',
+                    features: 'High-Capacity Trauma ER, 24/7 Blood Bank, Multi-Unit ICU, Teaching & Specialist Teams',
+                    tests: ['CT Scan', 'X-Ray', 'ECG', 'Central Lab CBC & Blood Panel', 'Blood Bank Crossmatch', 'ABG / Trauma Panel'],
+                    domains: ['kimsbangalore.edu.in'],
+                    defaultTotalBeds: 450,
+                    defaultAvailBeds: 68,
+                    location: { lat: 12.9465, lng: 77.5749 }
+                },
+                {
+                    name: 'Trustwell Hospitals',
+                    badge: '24/7 Critical Care & Imaging',
+                    address: 'No. 14, Major Unnikrishnan Road, Vani Vilas Road, Basavanagudi, Bengaluru 560004',
+                    phone: '+91 80 4158 5858',
+                    hours: '24/7 Emergency, MRI & CT',
+                    doctors: 'Dr. Harish Chandra (Critical Care & Cardiology), Dr. Deepa Bhat (Neurology), Dr. Rohith Jain (Trauma)',
+                    features: 'Advanced ICU, 3T MRI & 128-Slice CT, Rapid Triage, Dedicated Emergency Resuscitation',
+                    tests: ['3T MRI', '128-Slice CT Scan', 'ECG', 'Blood Panel & Pathology', 'Blood Bank Crossmatch', 'Neuro / Cardiac Panel'],
+                    domains: ['trustwellhospitals.com'],
+                    defaultTotalBeds: 160,
+                    defaultAvailBeds: 31,
+                    location: { lat: 12.9432, lng: 77.5718 }
+                },
+                {
+                    name: 'Sri Shankara Cancer Hospital & Research Centre',
+                    badge: '24/7 Oncology & Acute Care',
+                    address: '1st Cross, Shankara Math Premises, Shankarapuram, Basavanagudi, Bengaluru 560004',
+                    phone: '+91 80 2698 1100',
+                    hours: '24/7 Oncology Support & Acute Care',
+                    doctors: 'Dr. Nagaraj Murthy (Medical Oncology), Dr. Rekha Patil (Surgical Oncology), Dr. Ajay Kumar (Critical Care)',
+                    features: 'Oncology Acute Care, Molecular & Tumor Diagnostics, Chemotherapy & Surgical Support',
+                    tests: ['Oncology Pathology', 'Molecular / Tumor Markers', 'CT / Imaging Scan', 'CBC & Coagulation Panel', 'Electrolytes / RFT', 'Pre-Chemo / Pre-Op Lab'],
+                    domains: ['srishankaracancerhospital.org', 'sschrc.org'],
+                    defaultTotalBeds: 140,
+                    defaultAvailBeds: 22,
+                    location: { lat: 12.9498, lng: 77.5734 }
+                },
+                {
+                    name: 'Rangadore Memorial Hospital',
+                    badge: '24/7 Multi-Specialty & Nephrology',
+                    address: '1st Cross Road, Shankarapuram, Basavanagudi, Bengaluru 560004',
+                    phone: '+91 80 2698 2000',
+                    hours: '24/7 Emergency & Diagnostic Center',
+                    doctors: 'Dr. Srinivas Murthy (Internal Medicine), Dr. Padma Joshi (Nephrology), Dr. Arvind Hebbar (General Surgery)',
+                    features: '24/7 Casualty, Nephrology & Respiratory Care, In-House Diagnostics, High-Dependency Unit',
+                    tests: ['CT Scan', 'Ultrasound (USG)', 'Blood Panel & Lab Reports', 'Renal / Nephrology Panel', 'ECG', 'Respiratory / ABG Panel'],
+                    domains: ['rmhospital.in', 'rangadorememorialhospital.com'],
+                    defaultTotalBeds: 110,
+                    defaultAvailBeds: 19,
+                    location: { lat: 12.9504, lng: 77.5721 }
+                },
+                {
+                    name: 'AV Hospital',
+                    badge: '24/7 Surgical, Gastro & Diagnostics',
+                    address: 'No. 9, Patalamma Temple Street, Basavanagudi, Bengaluru 560004',
+                    phone: '+91 80 2667 8000',
+                    hours: '24/7 Emergency & Surgical Unit',
+                    doctors: 'Dr. Vinod Kumar (Gastro & Laparoscopic Surgery), Dr. Shobha Rani (Obstetrics & Medicine), Dr. Naveen Hegde',
+                    features: 'Laparoscopic & General Surgery, Ultrasound & Digital X-Ray, 24/7 Emergency Admission',
+                    tests: ['Ultrasound (USG)', 'Digital X-Ray', 'Pathology Blood Panel', 'Pre-Op Laparoscopy Panel', 'Liver / Gastro Panel', 'Urine / Basic Lab'],
+                    domains: ['avhospital.co.in'],
+                    defaultTotalBeds: 75,
+                    defaultAvailBeds: 15,
+                    location: { lat: 12.9369, lng: 77.5758 }
+                },
+                {
+                    name: 'Trinity Hospital & Heart Foundation',
+                    badge: '24/7 Cardiac & Cath Lab',
+                    address: 'Near Teachers College Circle, Rashtriya Vidyalaya Road, Basavanagudi, Bengaluru 560004',
+                    phone: '+91 80 2671 8888',
+                    hours: '24/7 Cardiac ER & Cath Lab',
+                    doctors: 'Dr. Rajeshwari Pai (Interventional Cardiology), Dr. Girish Deshpande (Cardiac Anesthesia), Dr. Tarun Rao',
+                    features: '24/7 Cardiac Emergency, Cath Lab & Angiography, 2D Echo & Troponin Rapid Response',
+                    tests: ['ECG', 'Troponin-I', '2D Echo', 'Coronary Angiography / Cath', 'Carotid / Vascular Doppler', 'Cardiac Lipid & Blood Panel'],
+                    domains: ['trinityhospitalbangalore.com'],
+                    defaultTotalBeds: 95,
+                    defaultAvailBeds: 16,
+                    location: { lat: 12.9395, lng: 77.5761 }
+                },
+                {
+                    name: 'HIMAS Hospital',
+                    badge: '24/7 General Medicine & Emergency',
+                    address: 'No. 3, Kariyappa Road, Opposite Krishna Rao Park, Basavanagudi, Bengaluru 560004',
+                    phone: '+91 80 2660 5500',
+                    hours: '24/7 Emergency & Outpatient Desk',
+                    doctors: 'Dr. Farhan Ahmed (Emergency & General Medicine), Dr. Leela Nair (Pediatrics & Medicine), Dr. Siddharth Verma',
+                    features: '24/7 Emergency Desk, Routine & Acute Lab Workup, Fast Bed Allocation',
+                    tests: ['ECG', 'X-Ray', 'Ultrasound (USG)', 'Blood Panel', 'Urine / Routine Lab', 'Pre-Op Panel'],
+                    domains: ['himashospital.com'],
+                    defaultTotalBeds: 60,
+                    defaultAvailBeds: 12,
+                    location: { lat: 12.9453, lng: 77.5766 }
+                },
+                {
+                    name: 'Brindhavvan Areion Hospital',
+                    badge: '24/7 Multispeciality & Acute ER',
+                    address: '17, 4th Main Road, Chamarajpet / Basavanagudi Vicinity, Bengaluru 560018',
+                    phone: '+91 80 4090 1234',
+                    hours: '24/7 Emergency, Trauma & Lab',
+                    doctors: 'Dr. Maheshwar Reddy (Emergency Medicine), Dr. Anitha Shetty (Critical Care), Dr. Pranav Kamath (Orthopedics)',
+                    features: '24/7 Emergency & Trauma Bay, Rapid Pathology & Imaging, Integrated Bed & Triage Desk',
+                    tests: ['ECG', 'X-Ray & Imaging', 'Pathology Lab Panel', 'Cardiac / Emergency Enzymes', 'Pediatric / Neonatal Lab', 'Blood Glucose & Electrolytes'],
+                    domains: ['brindhavvanareionhospitals.com'],
+                    defaultTotalBeds: 100,
+                    defaultAvailBeds: 20,
+                    location: { lat: 12.9541, lng: 77.5678 }
+                }
+            ];
+
+            const params = new URLSearchParams(window.location.search);
+            const urlRequestId = params.get('id') || '';
+            const urlPhone = params.get('phone') || '';
+
+            if (urlRequestId) {
+                const prevReqId = localStorage.getItem('lifeflowActiveRequestId') || '';
+                if (prevReqId && prevReqId !== urlRequestId) {
+                    localStorage.removeItem(SUBMITTED_HOSPITAL_LOCK_KEY);
+                    localStorage.removeItem(HOSPITAL_ACCEPTANCE_KEY);
+                }
+            }
+
+            let activeRequestId = urlRequestId || localStorage.getItem('lifeflowActiveRequestId') || '';
+            let activePhone = urlPhone || localStorage.getItem('lifeflowActivePhone') || '';
+
+            const sseConnectionBadge = document.getElementById('sseConnectionBadge');
+            const sseDot = document.getElementById('sseDot');
+            const sseStatusLabel = document.getElementById('sseStatusLabel');
+
+            const hospitalAcceptedPopup = document.getElementById('hospitalAcceptedPopup');
+            const hospitalPopupTitle = document.getElementById('hospitalPopupTitle');
+            const hospitalPopupSub = document.getElementById('hospitalPopupSub');
+            const dismissHospitalPopupBtn = document.getElementById('dismissHospitalPopupBtn');
+
+            const lookupPhoneInput = document.getElementById('lookupPhoneInput');
+            const lookupPhoneBtn = document.getElementById('lookupPhoneBtn');
+            const driverNameTitle = document.getElementById('driverNameTitle');
+            const missionStatusPill = document.getElementById('missionStatusPill');
+            const driverVehicleText = document.getElementById('driverVehicleText');
+            const driverTypeText = document.getElementById('driverTypeText');
+            const driverPhoneText = document.getElementById('driverPhoneText');
+            const callDriverBtn = document.getElementById('callDriverBtn');
+
+            const chatDateHeader = document.getElementById('chatDateHeader');
+            const patientThreadFeed = document.getElementById('patientThreadFeed');
+            const patientChatForm = document.getElementById('patientChatForm');
+            const messengerInput = document.getElementById('messengerInput');
+            const suggestionStatus = document.getElementById('suggestionStatus');
+
+            const nearPickupPopup = document.getElementById('nearPickupPopup');
+            const dismissNearPopupBtn = document.getElementById('dismissNearPopupBtn');
+
+            const liveGpsTelemetryText = document.getElementById('liveGpsTelemetryText');
+            const liveEtaBadge = document.getElementById('liveEtaBadge');
+            const hospitalGalleryGrid = document.getElementById('hospitalGalleryGrid');
+            const reservedHospitalBanner = document.getElementById('reservedHospitalBanner');
+
+            const hospitalLockStatusCard = document.getElementById('hospitalLockStatusCard');
+            const hospitalLockBadge = document.getElementById('hospitalLockBadge');
+            const hospitalLockTime = document.getElementById('hospitalLockTime');
+            const hospitalLockTitle = document.getElementById('hospitalLockTitle');
+            const hospitalLockSubtitle = document.getElementById('hospitalLockSubtitle');
+
+            const selectedHospitalWorkspace = document.getElementById('selectedHospitalWorkspace');
+            const closeHospitalDetailBtn = document.getElementById('closeHospitalDetailBtn');
+            const detailHospitalName = document.getElementById('detailHospitalName');
+            const detailHospitalAddress = document.getElementById('detailHospitalAddress');
+            const detailBedPill = document.getElementById('detailBedPill');
+            const detailFeatures = document.getElementById('detailFeatures');
+            const detailTests = document.getElementById('detailTests');
+            const detailDoctors = document.getElementById('detailDoctors');
+            const detailContactHours = document.getElementById('detailContactHours');
+            const detailBedBreakdown = document.getElementById('detailBedBreakdown');
+            const detailDomains = document.getElementById('detailDomains');
+            const formTargetHospitalName = document.getElementById('formTargetHospitalName');
+            const hospitalSignalFormWrapper = document.getElementById('hospitalSignalFormWrapper');
+            const hospitalSignalForm = document.getElementById('hospitalSignalForm');
+            const clearHospitalFormBtn = document.getElementById('clearHospitalFormBtn');
+            const hospitalSignalStatus = document.getElementById('hospitalSignalStatus');
+            const sendHospitalSignalBtn = document.getElementById('sendHospitalSignalBtn');
+            const hfPainScale = document.getElementById('hfPainScale');
+            const hfPainLevel = document.getElementById('hfPainLevel');
+            const hfConsentDate = document.getElementById('hfConsentDate');
+            const hfPriorityBoxes = Array.from(document.querySelectorAll('input[name="hfPriority"]'));
+
+            let mergedHospitals = [];
+            let selectedHospital = null;
+            let lockedHospitalState = null;
+            let hasShownAcceptanceToast = false;
+            let currentLoadedRequest = null;
+            let eventSource = null;
+            let streamedRequestId = '';
+            let reconnectTimer = null;
+
+            function hideMapArea() {
+                nearPickupPopup?.classList.add('hidden');
+                document.getElementById('openRealMapBtn')?.remove();
+
+                const mapEl = document.getElementById('realTimeAmbulanceMap');
+                if (!mapEl) return;
+                mapEl.innerHTML = '';
+                mapEl.style.display = 'none';
+                const card = mapEl.closest('[data-map-card]') || mapEl.parentElement;
+                if (card && card.querySelectorAll('button, input, form').length === 0) {
+                    card.style.display = 'none';
+                }
+            }
+
+            hideMapArea();
+
+            function matchesCurrentContext(record) {
+                if (!record || !record.hospitalName) return false;
+                if (activeRequestId && record.requestId && String(record.requestId) !== String(activeRequestId)) {
+                    return false;
+                }
+                if (activePhone && record.phoneNumber && String(record.phoneNumber) !== String(activePhone)) {
+                    return false;
+                }
+                return true;
+            }
+
+            function getStoredLockState() {
+                try {
+                    const saved = JSON.parse(localStorage.getItem(SUBMITTED_HOSPITAL_LOCK_KEY) || 'null');
+                    if (!saved) return null;
+                    if (matchesCurrentContext(saved)) return saved;
+                    localStorage.removeItem(SUBMITTED_HOSPITAL_LOCK_KEY);
+                } catch { }
+                return null;
+            }
+
+            function getStoredAcceptanceState() {
+                try {
+                    const acc = JSON.parse(localStorage.getItem(HOSPITAL_ACCEPTANCE_KEY) || 'null');
+                    if (!acc) return null;
+                    if (matchesCurrentContext(acc)) return acc;
+                    localStorage.removeItem(HOSPITAL_ACCEPTANCE_KEY);
+                } catch { }
+                return null;
+            }
+
+            function syncLockAndAcceptanceUI(reqDoc = null) {
+                const storedLock = getStoredLockState();
+                const storedAcc = getStoredAcceptanceState();
+
+                let hospitalName = '';
+                let status = '';
+                let acceptedAt = '';
+                let hospitalPhone = '';
+                let hospitalAddress = '';
+
+                if (reqDoc && reqDoc.assignedHospital && ['Pending', 'Claimed', 'Dispatched', 'En Route', 'Arrived', 'Accepted', 'Admitted'].includes(reqDoc.status)) {
+                    hospitalName = reqDoc.assignedHospital;
+                    status = reqDoc.status;
+                }
+
+                if (storedLock && storedLock.hospitalName) {
+                    hospitalName = hospitalName || storedLock.hospitalName;
+                    status = status || storedLock.status || 'Submitted';
+                    acceptedAt = storedLock.submittedAt || '';
+                }
+
+                if (storedAcc && storedAcc.hospitalName) {
+                    if (!hospitalName || storedAcc.hospitalName.toLowerCase() === hospitalName.toLowerCase()) {
+                        hospitalName = storedAcc.hospitalName;
+                        status = 'Accepted';
+                        acceptedAt = storedAcc.acceptedAt || acceptedAt;
+                        hospitalPhone = storedAcc.hospitalPhone || '';
+                        hospitalAddress = storedAcc.hospitalAddress || '';
+                    }
+                }
+
+                if (!hospitalName) {
+                    lockedHospitalState = null;
+                    hospitalLockStatusCard?.classList.add('hidden');
+                    hospitalSignalFormWrapper?.classList.remove('hidden');
+                    if (reservedHospitalBanner) {
+                        reservedHospitalBanner.textContent = '';
+                        reservedHospitalBanner.className = 'hidden';
+                    }
+                    renderHospitalCards();
+                    return;
+                }
+
+                const meta = BASAVANAGUDI_HOSPITALS_META.find(
+                    (h) => h.name.toLowerCase() === hospitalName.toLowerCase()
+                );
+                hospitalPhone = hospitalPhone || meta?.phone || '';
+                hospitalAddress = hospitalAddress || meta?.address || '';
+
+                const isAccepted = status === 'Accepted' || status === 'Admitted';
+                lockedHospitalState = {
+                    hospitalName,
+                    status,
+                    isAccepted,
+                    hospitalPhone,
+                    hospitalAddress
+                };
+
+                selectedHospitalWorkspace?.classList.add('hidden');
+                hospitalSignalFormWrapper?.classList.add('hidden');
+
+                if (reservedHospitalBanner) {
+                    reservedHospitalBanner.textContent = isAccepted
+                        ? `Accepted by ${hospitalName}`
+                        : `Signal Sent to ${hospitalName} (Locked)`;
+                    reservedHospitalBanner.className = isAccepted
+                        ? 'text-xs font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 px-3 py-1.5 rounded-full block'
+                        : 'text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full block';
+                }
+
+                if (hospitalLockStatusCard) {
+                    hospitalLockStatusCard.classList.remove('hidden');
+                    if (isAccepted) {
+                        hospitalLockStatusCard.className =
+                            'rounded-2xl border-2 border-emerald-500 bg-emerald-50 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+                        hospitalLockBadge.className =
+                            'text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-600 text-white';
+                        hospitalLockBadge.textContent = '✓ Accepted by Hospital • Forms Locked';
+                        hospitalLockTitle.textContent = `${hospitalName} Accepted Your Request!`;
+                        hospitalLockSubtitle.textContent =
+                            `Your emergency intake signal has been accepted by ${hospitalName}${hospitalPhone ? ` (${hospitalPhone})` : ''}. Submitting another hospital form is disabled.`;
+                    } else {
+                        hospitalLockStatusCard.className =
+                            'rounded-2xl border-2 border-amber-400 bg-amber-50/80 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+                        hospitalLockBadge.className =
+                            'text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-950';
+                        hospitalLockBadge.textContent = 'Signal Sent • Other Forms Locked';
+                        hospitalLockTitle.textContent = `Signal Sent to ${hospitalName}`;
+                        hospitalLockSubtitle.textContent =
+                            `Awaiting acceptance from ${hospitalName}. You cannot fill or submit another hospital form while this signal is active.`;
+                    }
+                    if (hospitalLockTime) {
+                        hospitalLockTime.textContent = acceptedAt
+                            ? `Updated ${new Date(acceptedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`
+                            : '';
+                    }
+                }
+
+                if (isAccepted && !hasShownAcceptanceToast && hospitalAcceptedPopup) {
+                    hasShownAcceptanceToast = true;
+                    if (hospitalPopupTitle) {
+                        hospitalPopupTitle.textContent = `${hospitalName} accepted your admission signal!`;
+                    }
+                    if (hospitalPopupSub) {
+                        hospitalPopupSub.textContent =
+                            `${hospitalAddress || 'Emergency desk ready'}${hospitalPhone ? ` • Call: ${hospitalPhone}` : ''}. Other hospital forms are now locked.`;
+                    }
+                    hospitalAcceptedPopup.classList.remove('hidden');
+                }
+
+                renderHospitalCards();
+            }
+
+            function setStreamIndicator(state) {
+                if (!sseConnectionBadge || !sseDot || !sseStatusLabel) return;
+                if (state === 'live') {
+                    sseConnectionBadge.className = 'inline-flex items-center gap-1.5 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full';
+                    sseDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse';
+                    sseStatusLabel.textContent = 'Live SSE Connected';
+                } else if (state === 'reconnecting') {
+                    sseConnectionBadge.className = 'inline-flex items-center gap-1.5 text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full';
+                    sseDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping';
+                    sseStatusLabel.textContent = 'Reconnecting Live Stream...';
+                } else {
+                    sseConnectionBadge.className = 'inline-flex items-center gap-1.5 text-xs font-medium bg-red-50 text-red-700 border border-red-200 px-2.5 py-0.5 rounded-full';
+                    sseDot.className = 'w-1.5 h-1.5 rounded-full bg-red-600';
+                    sseStatusLabel.textContent = 'Offline — Syncing on Reconnect';
+                }
+            }
+
+            if (chatDateHeader) {
+                chatDateHeader.textContent = new Date().toLocaleDateString('en-IN', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                });
+            }
+
+            dismissNearPopupBtn?.addEventListener('click', () => nearPickupPopup?.classList.add('hidden'));
+            dismissHospitalPopupBtn?.addEventListener('click', () => hospitalAcceptedPopup?.classList.add('hidden'));
+
+            if (lookupPhoneInput && activePhone) lookupPhoneInput.value = activePhone;
+
+            function updateStatusSummary(reqDoc) {
+                if (liveGpsTelemetryText) {
+                    liveGpsTelemetryText.textContent = reqDoc.address
+                        ? `Pickup: ${reqDoc.address} • Live updates via messages`
+                        : 'Live ETA & status updates appear in your message thread below.';
+                }
+                if (liveEtaBadge) {
+                    liveEtaBadge.textContent = reqDoc.status === 'Arrived' ? 'Ambulance Arrived' : 'Updates in Chat';
+                }
+            }
+
+            function applyRequestDoc(reqDoc) {
+                if (!reqDoc) return;
+                currentLoadedRequest = reqDoc;
+                const nextId = String(reqDoc._id);
+                if (activeRequestId && activeRequestId !== nextId) {
+                    localStorage.removeItem(SUBMITTED_HOSPITAL_LOCK_KEY);
+                    localStorage.removeItem(HOSPITAL_ACCEPTANCE_KEY);
+                    hasShownAcceptanceToast = false;
+                }
+                activeRequestId = nextId;
+                activePhone = String(reqDoc.phoneNumber || activePhone);
+                localStorage.setItem('lifeflowActiveRequestId', activeRequestId);
+                localStorage.setItem('lifeflowActivePhone', activePhone);
+
+                if (driverNameTitle) {
+                    driverNameTitle.textContent = reqDoc.claimedByDriver || 'Awaiting Driver Acceptance...';
+                }
+                if (missionStatusPill) {
+                    missionStatusPill.textContent = reqDoc.status || 'Pending';
+                }
+                if (driverVehicleText) driverVehicleText.textContent = reqDoc.vehicleNumber || 'Pending Unit';
+                if (driverTypeText) driverTypeText.textContent = reqDoc.vehicleType || 'ALS / Emergency';
+                if (driverPhoneText) driverPhoneText.textContent = reqDoc.driverPhone || 'Not assigned yet';
+
+                if (reqDoc.driverPhone) {
+                    const cleanTel = reqDoc.driverPhone.replace(/\s+/g, '');
+                    callDriverBtn.href = `tel:${cleanTel}`;
+                }
+
+                renderMessengerThread(patientThreadFeed, reqDoc.symptoms, 'patient');
+                updateStatusSummary(reqDoc);
+                syncLockAndAcceptanceUI(reqDoc);
+                connectRequestStream(nextId);
+            }
+
+            function connectRequestStream(reqId, force = false) {
+                if (!reqId) return;
+                if (!force && streamedRequestId === reqId && eventSource && eventSource.readyState !== EventSource.CLOSED) {
+                    return;
+                }
+                if (eventSource) {
+                    eventSource.close();
+                    eventSource = null;
+                }
+                if (reconnectTimer) {
+                    clearTimeout(reconnectTimer);
+                    reconnectTimer = null;
+                }
+
+                streamedRequestId = reqId;
+                if (!navigator.onLine) {
+                    setStreamIndicator('offline');
+                    return;
+                }
+
+                setStreamIndicator('reconnecting');
+                eventSource = new EventSource(`/api/requests/${encodeURIComponent(reqId)}/stream`);
+
+                eventSource.onopen = () => {
+                    setStreamIndicator('live');
+                };
+
+                eventSource.addEventListener('request-update', (event) => {
+                    setStreamIndicator('live');
+                    try {
+                        const doc = JSON.parse(event.data);
+                        applyRequestDoc(doc);
+                    } catch (_) { }
+                });
+
+                eventSource.onerror = () => {
+                    if (!navigator.onLine) {
+                        setStreamIndicator('offline');
+                        return;
+                    }
+                    setStreamIndicator('reconnecting');
+                    if (eventSource) {
+                        eventSource.close();
+                        eventSource = null;
+                    }
+                    reconnectTimer = setTimeout(() => {
+                        loadInitialMissionState();
+                    }, 2500);
+                };
+            }
+
+            async function loadInitialMissionState() {
+                syncLockAndAcceptanceUI();
+                try {
+                    let res = null;
+                    if (activeRequestId) {
+                        res = await fetch(`/api/requests/${encodeURIComponent(activeRequestId)}`);
+                    } else if (activePhone) {
+                        res = await fetch(`/api/requests/track/${encodeURIComponent(activePhone)}`);
+                    } else {
+                        return;
+                    }
+
+                    if (!res || !res.ok) return;
+                    const reqDoc = await res.json();
+                    applyRequestDoc(reqDoc);
+                } catch (_) {
+                    if (!navigator.onLine) setStreamIndicator('offline');
+                }
+            }
+
+            window.addEventListener('online', () => {
+                if (activeRequestId) {
+                    streamedRequestId = '';
+                    loadInitialMissionState();
+                }
+            });
+
+            window.addEventListener('offline', () => {
+                setStreamIndicator('offline');
+            });
+
+            window.addEventListener('storage', (e) => {
+                if (e.key === HOSPITAL_ACCEPTANCE_KEY || e.key === SUBMITTED_HOSPITAL_LOCK_KEY) {
+                    syncLockAndAcceptanceUI(currentLoadedRequest);
+                }
+            });
+
+            lookupPhoneBtn?.addEventListener('click', () => {
+                const phone = lookupPhoneInput?.value.trim();
+                if (!phone) return;
+                activeRequestId = '';
+                streamedRequestId = '';
+                activePhone = phone;
+                loadInitialMissionState();
+            });
+
+            patientChatForm?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const text = messengerInput?.value.trim();
+                if (!text || !activeRequestId) {
+                    if (suggestionStatus) {
+                        suggestionStatus.textContent = 'Load an active case and type a message first.';
+                        suggestionStatus.className = 'text-xs text-red-600 px-5 py-2 block';
+                    }
+                    return;
+                }
+                try {
+                    const res = await fetch(`/api/requests/${encodeURIComponent(activeRequestId)}/note`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ note: text, sender: 'Patient' })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Could not send message.');
+                    messengerInput.value = '';
+                    if (data.request) applyRequestDoc(data.request);
+                    if (suggestionStatus) suggestionStatus.classList.add('hidden');
+                } catch (err) {
+                    if (suggestionStatus) {
+                        suggestionStatus.textContent = err.message;
+                        suggestionStatus.className = 'text-xs text-red-600 px-5 py-2 block';
+                    }
+                }
+            });
+
+            for (let i = 1; i <= 10; i++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'py-1.5 rounded-md border text-xs font-bold cursor-pointer ' +
+                    (i === 5 ? 'bg-red-600 text-white border-red-600' : 'bg-white text-gray-800 border-gray-400 hover:bg-gray-50');
+                btn.textContent = String(i);
+                btn.addEventListener('click', () => {
+                    hfPainLevel.value = String(i);
+                    hfPainScale.querySelectorAll('button').forEach((b, idx) => {
+                        const active = idx + 1 === i;
+                        b.className = 'py-1.5 rounded-md border text-xs font-bold cursor-pointer ' +
+                            (active ? 'bg-red-600 text-white border-red-600' : 'bg-white text-gray-800 border-gray-400 hover:bg-gray-50');
+                    });
+                });
+                hfPainScale?.appendChild(btn);
+            }
+
+            hfPriorityBoxes.forEach((box) => {
+                box.addEventListener('change', () => {
+                    if (box.checked) {
+                        hfPriorityBoxes.forEach((other) => { if (other !== box) other.checked = false; });
+                    } else if (!hfPriorityBoxes.some((b) => b.checked)) {
+                        box.checked = true;
+                    }
+                });
+            });
+
+            if (hfConsentDate) {
+                hfConsentDate.value = new Date().toISOString().slice(0, 10);
+            }
+
+            function showHospitalSignalStatus(msg, isError = false) {
+                if (!hospitalSignalStatus) return;
+                hospitalSignalStatus.textContent = msg;
+                hospitalSignalStatus.className = isError
+                    ? 'text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3.5 py-2 block'
+                    : 'text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3.5 py-2 block';
+            }
+
+            function saveSignalForHospitalAutoFill(signalPayload) {
+                try {
+                    const existing = JSON.parse(localStorage.getItem(HOSPITAL_SIGNAL_STORAGE_KEY) || '[]');
+                    const list = Array.isArray(existing) ? existing : [];
+                    list.unshift(signalPayload);
+                    localStorage.setItem(HOSPITAL_SIGNAL_STORAGE_KEY, JSON.stringify(list.slice(0, 30)));
+                } catch (_) { }
+            }
+
+            function openHospitalDetailAndForm(hosp) {
+                if (lockedHospitalState) return;
+                if (!hosp || Number(hosp.availableBeds ?? 0) <= 0) return;
+
+                selectedHospital = hosp;
+                if (!selectedHospitalWorkspace) return;
+
+                detailHospitalName.textContent = hosp.name;
+                detailHospitalAddress.textContent = hosp.address;
+                detailBedPill.textContent = `${hosp.availableBeds} / ${hosp.totalBeds} Beds Free`;
+                detailFeatures.textContent = hosp.features;
+                detailTests.textContent = hosp.tests.join(', ');
+                detailDoctors.textContent = hosp.doctors;
+                detailContactHours.textContent = `${hosp.phone} • ${hosp.hours}`;
+                detailBedBreakdown.textContent = `Total Capacity: ${hosp.totalBeds} beds | Available Now: ${hosp.availableBeds} beds | Occupied: ${Math.max(0, hosp.totalBeds - hosp.availableBeds)} beds`;
+                detailDomains.textContent = (hosp.domains || []).map((d) => `@${d}`).join(', ');
+                formTargetHospitalName.textContent = hosp.name;
+
+                if (activePhone && !document.getElementById('hfContactNumber').value) {
+                    document.getElementById('hfContactNumber').value = activePhone;
+                }
+                if (!document.getElementById('hfArrivalTime').value) {
+                    document.getElementById('hfArrivalTime').value = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                }
+
+                if (hospitalSignalStatus) hospitalSignalStatus.className = 'text-xs hidden';
+
+                selectedHospitalWorkspace.classList.remove('hidden');
+                selectedHospitalWorkspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                renderHospitalCards();
+            }
+
+            closeHospitalDetailBtn?.addEventListener('click', () => {
+                selectedHospitalWorkspace?.classList.add('hidden');
+            });
+
+            clearHospitalFormBtn?.addEventListener('click', () => {
+                hospitalSignalForm?.reset();
+                if (hfConsentDate) hfConsentDate.value = new Date().toISOString().slice(0, 10);
+                hfPainLevel.value = '5';
+                hfPainScale?.querySelectorAll('button').forEach((b, idx) => {
+                    const active = idx === 4;
+                    b.className = 'py-1.5 rounded-md border text-xs font-bold cursor-pointer ' +
+                        (active ? 'bg-red-600 text-white border-red-600' : 'bg-white text-gray-800 border-gray-400 hover:bg-gray-50');
+                });
+                hfPriorityBoxes.forEach((b) => { b.checked = b.value === 'Urgent'; });
+            });
+
+            hospitalSignalForm?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (lockedHospitalState) {
+                    showHospitalSignalStatus(`You already sent an active signal to ${lockedHospitalState.hospitalName}.`, true);
+                    return;
+                }
+                if (!selectedHospital) {
+                    showHospitalSignalStatus('Please click an available hospital card first.', true);
+                    return;
+                }
+                if (Number(selectedHospital.availableBeds ?? 0) <= 0) {
+                    showHospitalSignalStatus(`${selectedHospital.name} currently has 0 free beds.`, true);
+                    return;
+                }
+
+                const fullName = document.getElementById('hfFullName').value.trim();
+                const ageDob = document.getElementById('hfAgeDob').value.trim();
+                const gender = document.getElementById('hfGender').value;
+                const bloodGroup = document.getElementById('hfBloodGroup').value;
+                const contactNumber = document.getElementById('hfContactNumber').value.trim();
+                const arrivalTime = document.getElementById('hfArrivalTime').value.trim();
+
+                const ecName = document.getElementById('hfEcName').value.trim();
+                const ecRelationship = document.getElementById('hfEcRelationship').value.trim();
+                const ecPhone = document.getElementById('hfEcPhone').value.trim();
+
+                const chiefComplaint = document.getElementById('hfChiefComplaint').value.trim();
+                const painLevel = hfPainLevel.value;
+                const selectedPriority = hfPriorityBoxes.find((b) => b.checked)?.value || 'Urgent';
+                const priorityScore = selectedPriority === 'Critical' ? 10 : selectedPriority === 'Urgent' ? 8 : 5;
+
+                const allergies = document.getElementById('hfAllergies').value.trim();
+                const currentMedications = document.getElementById('hfCurrentMedications').value.trim();
+                const consentDate = hfConsentDate?.value || '';
+
+                const signalPayload = {
+                    signalId: 'SIG-' + Date.now(),
+                    requestId: activeRequestId || '',
+                    createdAt: new Date().toISOString(),
+                    hospitalId: selectedHospital._id || '',
+                    hospitalName: selectedHospital.name,
+                    fullName,
+                    ageDob,
+                    gender,
+                    bloodGroup,
+                    contactNumber,
+                    arrivalTime,
+                    ecName,
+                    ecRelationship,
+                    ecPhone,
+                    chiefComplaint,
+                    painLevel,
+                    priority: selectedPriority,
+                    allergies,
+                    currentMedications,
+                    consentDate
+                };
+
+                const detailedNotes = [
+                    `[HOSPITAL_SIGNAL] Target Hospital: ${selectedHospital.name}`,
+                    ageDob ? `Age/DOB: ${ageDob}` : '',
+                    gender ? `Gender: ${gender}` : '',
+                    `Blood Group: ${bloodGroup}`,
+                    arrivalTime ? `Arrival/ETA: ${arrivalTime}` : '',
+                    (ecName || ecPhone) ? `Emergency Contact: ${ecName || '-'} (${ecRelationship || '-'}, ${ecPhone || '-'})` : '',
+                    `Pain: ${painLevel}/10`,
+                    `Priority: ${selectedPriority}`,
+                    allergies ? `Allergies: ${allergies}` : '',
+                    currentMedications ? `Meds: ${currentMedications}` : '',
+                    `Consent Date: ${consentDate}`
+                ].filter(Boolean).join(' | ');
+
+                sendHospitalSignalBtn.disabled = true;
+                sendHospitalSignalBtn.textContent = `Sending Signal to ${selectedHospital.name}...`;
+
+                try {
+                    saveSignalForHospitalAutoFill(signalPayload);
+
+                    let updatedOrCreatedReq = null;
+
+                    if (activeRequestId) {
+                        const patchRes = await fetch(`/api/requests/${encodeURIComponent(activeRequestId)}/note`, {
+                            method: 'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                sender: 'Patient',
+                                assignedHospital: selectedHospital.name,
+                                note: detailedNotes
+                            })
+                        });
+                        const patchData = await patchRes.json();
+                        if (!patchRes.ok) throw new Error(patchData.error || 'Failed to send signal to hospital.');
+                        updatedOrCreatedReq = patchData.request || currentLoadedRequest;
+                    } else {
+                        const hospLat = Number(selectedHospital.location?.lat) || DEFAULT_PICKUP.lat;
+                        const hospLng = Number(selectedHospital.location?.lng) || DEFAULT_PICKUP.lng;
+
+                        const res = await fetch('/api/requests', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                isHospitalSignal: true,
+                                patientName: fullName,
+                                phoneNumber: contactNumber,
+                                emergencyType: chiefComplaint,
+                                priorityScore,
+                                lat: hospLat,
+                                lng: hospLng,
+                                symptoms: detailedNotes,
+                                assignedHospital: selectedHospital.name,
+                                hospitalSignal: signalPayload
+                            })
+                        });
+                        const data = await res.json();
+                        if (!res.ok) throw new Error(data.error || 'Failed to send signal to hospital.');
+
+                        updatedOrCreatedReq = data.request || data;
+                        if (updatedOrCreatedReq && updatedOrCreatedReq._id) {
+                            activeRequestId = String(updatedOrCreatedReq._id);
+                            localStorage.setItem('lifeflowActiveRequestId', activeRequestId);
+                        }
+                    }
+
+                    activePhone = contactNumber;
+                    localStorage.setItem('lifeflowActivePhone', activePhone);
+
+                    if (selectedHospital._id && selectedHospital.availableBeds > 0) {
+                        try {
+                            await fetch(`/api/hospitals/${encodeURIComponent(selectedHospital._id)}/book`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ phoneNumber: contactNumber })
+                            });
+                        } catch (_) { }
+                    }
+
+                    localStorage.setItem(SUBMITTED_HOSPITAL_LOCK_KEY, JSON.stringify({
+                        requestId: activeRequestId || '',
+                        hospitalName: selectedHospital.name,
+                        phoneNumber: contactNumber,
+                        status: 'Pending',
+                        submittedAt: new Date().toISOString()
+                    }));
+
+                    clearHospitalFormBtn?.click();
+                    syncLockAndAcceptanceUI(updatedOrCreatedReq);
+                    await loadHospitalGallery();
+                    if (activeRequestId) connectRequestStream(activeRequestId, true);
+                } catch (err) {
+                    showHospitalSignalStatus(err.message, true);
+                } finally {
+                    sendHospitalSignalBtn.disabled = false;
+                    sendHospitalSignalBtn.textContent = 'Submit & Send Signal to Hospital';
+                }
+            });
+
+            function renderHospitalCards() {
+                if (!hospitalGalleryGrid) return;
+                const isLockedGlobal = Boolean(lockedHospitalState);
+
+                hospitalGalleryGrid.innerHTML = mergedHospitals.map((h, idx) => {
+                    const beds = Number(h.availableBeds ?? 0);
+                    const isFull = beds <= 0;
+                    const isLockedTarget = isLockedGlobal && lockedHospitalState.hospitalName.toLowerCase() === h.name.toLowerCase();
+                    const isDisabled = isFull || isLockedGlobal;
+                    const isSelected = !isDisabled && selectedHospital && selectedHospital.name === h.name;
+
+                    let cardClasses = 'border-gray-200 bg-gray-50/70 hover:border-teal-600 hover:bg-white cursor-pointer';
+                    if (isLockedTarget) {
+                        cardClasses = lockedHospitalState.isAccepted
+                            ? 'border-2 border-emerald-500 bg-emerald-50/70 cursor-not-allowed'
+                            : 'border-2 border-amber-400 bg-amber-50/70 cursor-not-allowed';
+                    } else if (isFull) {
+                        cardClasses = 'border-red-300 bg-red-50/75 opacity-85 cursor-not-allowed select-none';
+                    } else if (isLockedGlobal) {
+                        cardClasses = 'border-gray-200 bg-gray-100/80 opacity-60 cursor-not-allowed select-none';
+                    } else if (isSelected) {
+                        cardClasses = 'border-teal-700 bg-teal-50/40 ring-2 ring-teal-200 cursor-pointer';
+                    }
+
+                    let statusPillHtml = `<span class="text-xs font-bold px-2.5 py-1 rounded-full shrink-0 bg-emerald-100 text-emerald-800">${beds} Beds Free</span>`;
+                    if (isLockedTarget) {
+                        statusPillHtml = lockedHospitalState.isAccepted
+                            ? `<span class="text-xs font-bold px-2.5 py-1 rounded-full shrink-0 bg-emerald-600 text-white">✓ Accepted</span>`
+                            : `<span class="text-xs font-bold px-2.5 py-1 rounded-full shrink-0 bg-amber-500 text-white">Signal Sent</span>`;
+                    } else if (isFull) {
+                        statusPillHtml = `<span class="text-xs font-bold px-2.5 py-1 rounded-full shrink-0 bg-red-600 text-white">0 Beds Free • Full</span>`;
+                    }
+
+                    let footerActionText = 'View Details & Fill Form →';
+                    if (isLockedTarget) {
+                        footerActionText = lockedHospitalState.isAccepted ? 'Accepted • Form Locked' : 'Signal Active • Form Locked';
+                    } else if (isFull) {
+                        footerActionText = 'No Beds Available (Disabled)';
+                    } else if (isLockedGlobal) {
+                        footerActionText = 'Locked (Active Signal Elsewhere)';
+                    } else if (isSelected) {
+                        footerActionText = 'Viewing Details & Form ↓';
+                    }
+
+                    return `
+                        <article data-hosp-idx="${idx}" aria-disabled="${isDisabled ? 'true' : 'false'}"
+                            class="rounded-2xl border p-5 flex flex-col justify-between gap-4 transition ${cardClasses}">
+                            <div class="space-y-2.5">
+                                <div class="flex items-start justify-between gap-2 border-b ${isFull ? 'border-red-200' : 'border-gray-200'} pb-3">
+                                    <div>
+                                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${isFull ? 'bg-red-200 text-red-900' : 'bg-teal-100 text-teal-800'}">
+                                            ${escapeHtml(h.badge)}
+                                        </span>
+                                        <h3 class="text-base font-bold ${isFull ? 'text-red-950' : 'text-gray-900'} mt-1.5">${escapeHtml(h.name)}</h3>
+                                        <p class="text-xs ${isFull ? 'text-red-700' : 'text-gray-500'} mt-0.5">${escapeHtml(h.address)}</p>
+                                    </div>
+                                    ${statusPillHtml}
+                                </div>
+
+                                <div class="text-xs space-y-1.5">
+                                    <p><strong class="${isFull ? 'text-red-950' : 'text-gray-800'}">Doctors:</strong> <span class="${isFull ? 'text-red-800' : 'text-gray-600'}">${escapeHtml(h.doctors)}</span></p>
+                                    <p><strong class="${isFull ? 'text-red-950' : 'text-gray-800'}">Key Features:</strong> <span class="${isFull ? 'text-red-800' : 'text-gray-600'}">${escapeHtml(h.features)}</span></p>
+                                    <p><strong class="${isFull ? 'text-red-950' : 'text-gray-800'}">Tests &amp; Scans:</strong> <span class="${isFull ? 'text-red-800' : 'text-gray-600'}">${escapeHtml(h.tests.join(', '))}</span></p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between pt-2 border-t ${isFull ? 'border-red-200' : 'border-gray-100'} text-xs font-semibold ${isFull ? 'text-red-700' : isLockedTarget && lockedHospitalState.isAccepted ? 'text-emerald-700' : 'text-teal-700'}">
+                                <span>${h.phone} • ${h.hours}</span>
+                                <span>${footerActionText}</span>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            }
+
+            hospitalGalleryGrid?.addEventListener('click', (e) => {
+                if (lockedHospitalState) return;
+                const card = e.target.closest('[data-hosp-idx]');
+                if (!card || card.getAttribute('aria-disabled') === 'true') return;
+                const hosp = mergedHospitals[Number(card.dataset.hospIdx)];
+                if (hosp && Number(hosp.availableBeds ?? 0) > 0) {
+                    openHospitalDetailAndForm(hosp);
+                }
+            });
+
+            async function loadHospitalGallery() {
+                let apiHospitals = [];
+                try {
+                    const res = await fetch('/api/hospitals');
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (Array.isArray(data)) apiHospitals = data;
+                    }
+                } catch (_) { }
+
+                mergedHospitals = BASAVANAGUDI_HOSPITALS_META.map((meta) => {
+                    const match = apiHospitals.find((dbH) =>
+                        String(dbH.name || '').trim().toLowerCase() === meta.name.toLowerCase()
+                    );
+                    return {
+                        ...meta,
+                        _id: match?._id || '',
+                        address: match?.address || meta.address,
+                        phone: match?.phoneNumber || meta.phone,
+                        totalBeds: match?.totalBeds ?? meta.defaultTotalBeds,
+                        availableBeds: match?.availableBeds ?? meta.defaultAvailBeds,
+                        doctors: match?.leadDoctor || meta.doctors,
+                        features: match?.specializations || meta.features,
+                        location: match?.location || meta.location
+                    };
+                });
+
+                renderHospitalCards();
+            }
+
+            window.addEventListener('beforeunload', () => {
+                if (reconnectTimer) clearTimeout(reconnectTimer);
+                if (eventSource) eventSource.close();
+            });
+
+            loadInitialMissionState();
+            loadHospitalGallery();
+            setInterval(loadInitialMissionState, 4000);
+        })();
+    </script>
+</body>
+
+</html>

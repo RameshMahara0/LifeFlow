@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeFlow - Emergency Medical Dispatch & Ambulance Services</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+
+<body class="text-gray-800 font-sans bg-gray-50 flex flex-col min-h-screen justify-between">
+
+    <!-- TOP EMERGENCY HOTLINE BANNER -->
+    <div
+        class="bg-red-600 text-white text-xs py-2.5 px-4 text-center font-bold tracking-wide flex justify-center items-center space-x-4 shadow-sm">
+        <span>🚨 24/7 Basavanagudi EMERGENCY DISPATCH GRID</span>
+        <span>|</span>
+        <span>Emergency Helpline: 112 / 108</span>
+    </div>
+
+    <!-- HEADER -->
+    <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl font-black text-red-600 tracking-tight">LifeFlow</span>
+                <span class="text-xs bg-red-100 text-red-700 px-2.5 py-1 rounded-full font-bold">Basavanagudi
+                    Node</span>
+            </div>
+            <nav class="hidden md:flex space-x-6 text-sm font-semibold text-gray-600">
+                <a href="#about" class="hover:text-red-600 transition">About Us</a>
+                <a href="#how-it-works" class="hover:text-red-600 transition">How It Works</a>
+                <a href="#services" class="hover:text-red-600 transition">Portals</a>
+                <a href="#faq" class="hover:text-red-600 transition">FAQs</a>
+                <a href="#contact" class="hover:text-red-600 transition">Contact Us</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="space-y-16 pb-16">
+
+        <!-- HERO SECTION: INTRO & MOTIVATION -->
+        <section id="about" class="max-w-4xl mx-auto px-6 pt-16 pb-6 text-center space-y-6">
+            <div
+                class="inline-block bg-red-50 text-red-700 text-xs font-bold px-3.5 py-1.5 rounded-full border border-red-200 uppercase tracking-widest">
+                ❤️ Saving Lives When Every Second Counts
+            </div>
+            <h1 class="text-4xl md:text-6xl font-black text-gray-900 tracking-tight leading-tight">
+                Instant Emergency Medical Assistance Across <span class="text-red-600">Basavanagudi</span>
+            </h1>
+            <p class="text-lg text-gray-600 leading-relaxed max-w-2xl mx-auto">
+                <strong>LifeFlow</strong> is built with a singular motivation: eliminating delays in critical medical
+                emergencies. We connect patients instantly with the nearest available ambulance and coordinate directly
+                with hospital emergency wards to secure life-saving care without hesitation.
+            </p>
+        </section>
+
+        <!-- STATISTICS / TRUST BAR -->
+        <section class="max-w-6xl mx-auto px-6">
+            <div
+                class="bg-white rounded-2xl card-shadow border border-gray-200 p-8 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+                <div>
+                    <p class="text-3xl font-black text-red-600">24/7</p>
+                    <p class="text-xs text-gray-500 font-semibold uppercase mt-1">Active Dispatch Grid</p>
+                </div>
+                <div>
+                    <p class="text-3xl font-black text-blue-600">&lt; 3 Min</p>
+                    <p class="text-xs text-gray-500 font-semibold uppercase mt-1">Average Response Time</p>
+                </div>
+                <div>
+                    <p class="text-3xl font-black text-green-600">100%</p>
+                    <p class="text-xs text-gray-500 font-semibold uppercase mt-1">Verified Responders</p>
+                </div>
+                <div>
+                    <p class="text-3xl font-black text-indigo-600">5+ Zones</p>
+                    <p class="text-xs text-gray-500 font-semibold uppercase mt-1">BasavanagudiCoverage</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SERVICE GUIDE: WHAT TO CLICK -->
+        <section id="services" class="max-w-6xl mx-auto px-6 space-y-6">
+            <div class="text-center space-y-2">
+                <h2 class="text-3xl font-black text-gray-900">What would you like to do?</h2>
+                <p class="text-gray-600 text-sm">Select the service portal that matches your requirement below.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pt-4">
+
+                <!-- CITIZEN / PATIENT CARD -->
+                <div
+                    class="bg-white p-8 rounded-2xl card-shadow border border-gray-200 flex flex-col justify-between space-y-6 hover:border-red-300 transition">
+                    <div class="space-y-4">
+                        <div
+                            class="w-14 h-14 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center font-bold text-2xl">
+                            🏥</div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-900">I need an Ambulance or Medical Help</h3>
+                            <p class="text-xs text-red-600 font-semibold mt-0.5">For Citizens, Patients, & Families in
+                                Crisis</p>
+                        </div>
+                        <p class="text-sm text-gray-600 leading-relaxed">
+                            If you or someone nearby requires immediate medical attention, click here to sign in or
+                            register and submit emergency details with one-click GPS location. Track your assigned
+                            ambulance live with driver details and vehicle number.
+                        </p>
+                    </div>
+                    <div>
+                        <a href="./login.html?role=patient"
+                            class="w-full inline-flex items-center justify-center bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-xl transition shadow text-sm">
+                            Open Patient Portal & Request Help &rarr;
+                        </a>
+                    </div>
+                </div>
+
+                <!-- AMBULANCE RESPONDER CARD -->
+                <div
+                    class="bg-white p-8 rounded-2xl card-shadow border border-gray-200 flex flex-col justify-between space-y-6 hover:border-blue-300 transition">
+                    <div class="space-y-4">
+                        <div
+                            class="w-14 h-14 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center font-bold text-2xl">
+                            🚑</div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-900">I am an Ambulance Driver / Responder</h3>
+                            <p class="text-xs text-blue-600 font-semibold mt-0.5">For Registered Emergency Vehicle Units
+                            </p>
+                        </div>
+                        <p class="text-sm text-gray-600 leading-relaxed">
+                            Register your vehicle credentials, driving license, and organizational details. Log in to
+                            view live incoming emergency calls, claim dispatches securely, and instantly view nearby
+                            hospitals sorted by proximity in kilometers.
+                        </p>
+                    </div>
+                    <div>
+                        <a href="./driver-register.html"
+                            class="w-full inline-flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl transition shadow text-sm">
+                            Responder Sign In & Registration &rarr;
+                        </a>
+                    </div>
+                </div>
+
+                <!-- I am a Hospital / Admin Card -->
+                <div
+                    class="bg-white border-2 border-teal-400 rounded-2xl shadow-sm p-6 sm:p-7 flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <div class="w-12 h-12 rounded-xl bg-teal-50 flex items-center justify-center text-2xl">
+                            🏥
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-bold text-gray-900">I am a Hospital / Admin</h2>
+                            <p class="text-xs font-semibold text-teal-700 mt-0.5">For Registered Hospitals &amp; Bed
+                                Management</p>
+                        </div>
+                        <p class="text-sm text-gray-600 leading-relaxed">
+                            Manage live ICU and emergency bed availability and monitor incoming Priority 1 ambulance
+                            dispatches across Basavanagudi in real time.
+                        </p>
+                    </div>
+
+                    <div class="mt-6 space-y-2.5">
+                        <a href="/hospital-login.html" id="hospitalPortalCardBtn"
+                            class="w-full inline-flex items-center justify-center gap-1.5 bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm py-3 px-4 rounded-xl transition">
+                            Open Hospital Admin Portal →
+                        </a>
+                        <div class="flex items-center justify-between text-xs text-gray-500 px-1">
+                            <a href="/hospital-login.html" class="font-semibold text-teal-700 hover:underline">Hospital
+                                Login</a>
+                            <a href="/hospital-register.html"
+                                class="font-semibold text-gray-700 hover:underline">Register Hospital →</a>
+                        </div>
+                    </div>
+                </div>
+        </section>
+
+        <!-- HOW IT WORKS SECTION -->
+        <section id="how-it-works"
+            class="max-w-6xl mx-auto px-6 py-12 bg-white rounded-3xl card-shadow border border-gray-200 space-y-10">
+            <div class="text-center space-y-2">
+                <h2 class="text-3xl font-black text-gray-900">How LifeFlow Works</h2>
+                <p class="text-gray-600 text-sm">A seamless emergency response pipeline designed for absolute
+                    reliability.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 px-4">
+                <div class="space-y-3 text-center md:text-left">
+                    <div
+                        class="w-10 h-10 bg-red-100 text-red-600 rounded-xl font-bold flex items-center justify-center mx-auto md:mx-0">
+                        1</div>
+                    <h3 class="font-bold text-gray-900 text-lg">Instant Request & GPS</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">
+                        Patients or family members submit emergency symptoms and use one-click GPS to share their
+                        precise location instantly without complex typing.
+                    </p>
+                </div>
+                <div class="space-y-3 text-center md:text-left">
+                    <div
+                        class="w-10 h-10 bg-blue-100 text-blue-600 rounded-xl font-bold flex items-center justify-center mx-auto md:mx-0">
+                        2</div>
+                    <h3 class="font-bold text-gray-900 text-lg">Priority Dispatch & Claim</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">
+                        Incoming requests are sorted by medical urgency. Verified ambulance drivers view and claim
+                        emergency calls securely to prevent duplication.
+                    </p>
+                </div>
+                <div class="space-y-3 text-center md:text-left">
+                    <div
+                        class="w-10 h-10 bg-green-100 text-green-600 rounded-xl font-bold flex items-center justify-center mx-auto md:mx-0">
+                        3</div>
+                    <h3 class="font-bold text-gray-900 text-lg">Live Tracking & Hospital Routing</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">
+                        Patients track their ambulance live with driver details while drivers select the nearest
+                        hospital sorted by precise kilometer proximity.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ SECTION -->
+        <section id="faq" class="max-w-4xl mx-auto px-6 space-y-6">
+            <div class="text-center space-y-2">
+                <h2 class="text-3xl font-black text-gray-900">Frequently Asked Questions</h2>
+                <p class="text-gray-600 text-sm">Everything you need to know about using the LifeFlow network.</p>
+            </div>
+
+            <div class="space-y-4 pt-2">
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 card-shadow space-y-2">
+                    <h3 class="font-bold text-gray-900 text-base">Is LifeFlow available in other cities?</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">No, currently LifeFlow operates exclusively as a
+                        dedicated emergency grid node in Basavanagudi, but we will be expanding to other cities soon.
+                    </p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 card-shadow space-y-2">
+                    <h3 class="font-bold text-gray-900 text-base">Is LifeFlow free to use for citizens?</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Yes, submitting emergency requests and tracking
+                        ambulances through the citizen portal is completely free and accessible 24/7.</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 card-shadow space-y-2">
+                    <h3 class="font-bold text-gray-900 text-base">How do ambulance drivers verify their accounts?</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Drivers must register their official vehicle
+                        registration number, driver's license ID, vehicle type, and hospital or fleet organization
+                        during onboarding.</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 card-shadow space-y-2">
+                    <h3 class="font-bold text-gray-900 text-base">Which areas in Basavanagudiare currently covered?</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">LifeFlow covers major hubs across Basavanagudi
+                        .</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 card-shadow space-y-2">
+                    <h3 class="font-bold text-gray-900 text-base">What happens after an ambulance accepts my emergency
+                        call?</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Once claimed, you receive the driver's name, phone
+                        number, vehicle number, and a live map link to track them in real time as they arrive at your
+                        location.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT US SECTION -->
+        <section id="contact" class="max-w-4xl mx-auto px-6 space-y-6">
+            <div class="bg-gray-900 text-white rounded-3xl p-8 md:p-12 shadow-xl space-y-6">
+                <div class="text-center space-y-2">
+                    <h2 class="text-2xl md:text-3xl font-bold">Contact LifeFlow Command Grid</h2>
+                    <p class="text-gray-400 text-xs md:text-sm">For hospital partnerships, fleet inquiries, or general
+                        support.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 text-center">
+                    <div class="bg-gray-800 p-4 rounded-xl border border-gray-700">
+                        <p class="text-xs text-gray-400 font-bold uppercase">Emergency Helpline</p>
+                        <p class="text-lg font-black text-red-500 mt-1">112 / 108</p>
+                    </div>
+                    <div class="bg-gray-800 p-4 rounded-xl border border-gray-700">
+                        <p class="text-xs text-gray-400 font-bold uppercase">Support Email</p>
+                        <p class="text-sm font-bold text-white mt-1">support@lifeflow.org</p>
+                    </div>
+                    <div class="bg-gray-800 p-4 rounded-xl border border-gray-700">
+                        <p class="text-xs text-gray-400 font-bold uppercase">Operations Hub</p>
+                        <p class="text-sm font-bold text-white mt-1">Basavanagudi, Karnataka</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-gray-200 py-8 text-center text-xs text-gray-500 space-y-2">
+        <p>&copy; 2026 LifeFlow Emergency Medical Services. All rights reserved.</p>
+        <p class="text-gray-400">Dedicated to rapid, reliable medical emergency response across Basavanagudi.</p>
+    </footer>
+
+</body>
+
+</html>

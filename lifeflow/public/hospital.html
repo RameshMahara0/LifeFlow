@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LifeFlow — Basavanagudi 24/7 Hospital Network</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: #f3f6f5;
+            color: #16221e;
+            min-height: 100vh;
+        }
+
+        header {
+            background: #ffffff;
+            border-bottom: 1px solid #e2eae6;
+            padding: 16px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            font-size: 20px;
+            font-weight: 800;
+            color: #0d7a52;
+        }
+
+        .brand span {
+            color: #16221e;
+            font-weight: 600;
+            font-size: 14px;
+            margin-left: 8px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .staff-pill {
+            background: #eef7f3;
+            color: #0b6e49;
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        .btn-link,
+        .btn-outline {
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid #cad6d1;
+            background: #fff;
+            color: #16221e;
+        }
+
+        .btn-primary {
+            padding: 9px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            border: none;
+            background: #0d7a52;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: #095e3f;
+        }
+
+        .container {
+            max-width: 1180px;
+            margin: 26px auto;
+            padding: 0 24px 48px;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 240px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 1px solid #cad6d1;
+            background: #fff;
+            font-size: 14px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #0d7a52;
+        }
+
+        .session-banner {
+            display: none;
+            background: #e9f7f0;
+            border: 1px solid #a8dfc4;
+            color: #0b5c3e;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            font-size: 13.5px;
+            line-height: 1.45;
+        }
+
+        .session-banner.visible {
+            display: block;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 18px;
+        }
+
+        .hospital-card {
+            background: #fff;
+            border: 1px solid #e2eae6;
+            border-radius: 14px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+            box-shadow: 0 6px 20px rgba(16, 42, 34, 0.05);
+        }
+
+        .hospital-card.highlighted {
+            border: 2px solid #0d7a52;
+            box-shadow: 0 10px 28px rgba(13, 122, 82, 0.16);
+        }
+
+        .hospital-card.full-card {
+            border-color: #fecaca;
+            background: #fef2f2;
+        }
+
+        .badge-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .badge-24x7 {
+            display: inline-block;
+            background: #e6f5ee;
+            color: #0d7a52;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 9px;
+            border-radius: 999px;
+        }
+
+        .badge-signal {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 9px;
+            border-radius: 999px;
+        }
+
+        .hospital-name {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .hospital-address {
+            font-size: 12.5px;
+            color: #52665f;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            background: #f6faf8;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .stat-val {
+            font-size: 16px;
+            font-weight: 800;
+            color: #0d7a52;
+        }
+
+        .stat-val.zero {
+            color: #dc2626;
+        }
+
+        .stat-lbl {
+            font-size: 11px;
+            color: #52665f;
+        }
+
+        .meta {
+            font-size: 12.5px;
+            color: #2b3a35;
+            line-height: 1.5;
+        }
+
+        .meta strong {
+            color: #16221e;
+        }
+
+        /* Security Modal */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 20, 0.55);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 1000;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 420px;
+            background: #fff;
+            border-radius: 16px;
+            padding: 26px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal-caption {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #52665f;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 4px 0 14px;
+        }
+
+        .code-input {
+            width: 100%;
+            padding: 12px 14px;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 8px;
+            text-align: center;
+            border: 1.5px solid #cad6d1;
+            border-radius: 10px;
+            margin: 8px 0 10px;
+        }
+
+        .code-input:focus {
+            outline: none;
+            border-color: #0d7a52;
+        }
+
+        .error-box {
+            display: none;
+            background: #fdecea;
+            color: #9b1c1c;
+            border: 1px solid #f8b4b4;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .error-box.visible {
+            display: block;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="brand">LifeFlow <span>Basavanagudi 24/7 Hospital Network</span></div>
+        <div class="nav-actions">
+            <span id="staffStatusPill" class="staff-pill">Not signed in as hospital staff</span>
+            <a href="/hospital-login.html" class="btn-link">Hospital Login</a>
+            <a href="/hospital-register.html" class="btn-link">Register</a>
+            <button id="logoutBtn" type="button" class="btn-outline" style="display:none;">Sign Out</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="sessionBanner" class="session-banner"></div>
+
+        <div class="toolbar">
+            <input id="searchInput" type="text" class="search-input"
+                placeholder="Search Basavanagudi hospitals by name, specialization, or 24/7 diagnostics..." />
+            <button id="refreshBtn" type="button" class="btn-primary">Refresh List</button>
+        </div>
+
+        <div id="hospitalGrid" class="grid"></div>
+    </div>
+
+    <!-- 5-Digit Facility Security Verification Modal -->
+    <div id="verifyModal" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-caption">Facility Security Verification</div>
+            <div id="modalHospitalName" class="modal-title">Hospital Name</div>
+            <label for="accessCodeInput" style="font-size:13px;font-weight:600;">Enter 5-Digit Hospital Security
+                Code</label>
+            <input id="accessCodeInput" type="text" inputmode="numeric" maxlength="5" class="code-input"
+                placeholder="•••••" />
+            <p style="font-size:12px;color:#52665f;line-height:1.4;margin-bottom:10px;">
+                Use the one-time 5-digit code generated for this hospital when you signed in.
+            </p>
+            <div id="modalErrorBox" class="error-box"></div>
+            <div class="modal-actions">
+                <button id="cancelModalBtn" type="button" class="btn-outline">Cancel</button>
+                <button id="confirmCodeBtn" type="button" class="btn-primary">Unlock Hospital Workspace →</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const HOSPITAL_USER_KEY = 'lifeflow_hospital_user';
+        const HOSPITAL_SIGNAL_STORAGE_KEY = 'lifeflowHospitalIncomingSignals';
+
+        const params = new URLSearchParams(window.location.search);
+        const highlightedHospitalId = params.get('highlight') || sessionStorage.getItem('hospitalTargetId') || '';
+        let pendingOneTimeCode = sessionStorage.getItem('hospitalOneTimeCode') || '';
+        let pendingTargetId = sessionStorage.getItem('hospitalTargetId') || '';
+
+        const staffStatusPill = document.getElementById('staffStatusPill');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const sessionBanner = document.getElementById('sessionBanner');
+        const searchInput = document.getElementById('searchInput');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const hospitalGrid = document.getElementById('hospitalGrid');
+
+        const verifyModal = document.getElementById('verifyModal');
+        const modalHospitalName = document.getElementById('modalHospitalName');
+        const accessCodeInput = document.getElementById('accessCodeInput');
+        const modalErrorBox = document.getElementById('modalErrorBox');
+        const cancelModalBtn = document.getElementById('cancelModalBtn');
+        const confirmCodeBtn = document.getElementById('confirmCodeBtn');
+
+        let hospitalsCache = [];
+        let requestsCache = [];
+        let activeHospital = null;
+        let lastSeenUserKey = '';
+
+        function parseUserRecord(raw) {
+            if (!raw) return null;
+            try {
+                const parsed = JSON.parse(raw);
+                const u = parsed && parsed.user ? parsed.user : parsed;
+                if (u && (u.fullName || u.email || u.phoneNumber || u.role)) return u;
+            } catch { }
+            return null;
+        }
+
+        function getSavedUser() {
+            const hospUser = parseUserRecord(localStorage.getItem(HOSPITAL_USER_KEY));
+            const generalUser = parseUserRecord(localStorage.getItem('lifeflowUser'));
+
+            const candidates = [hospUser, generalUser].filter((u) => u && u.role === 'hospital');
+            if (candidates.length === 0) return null;
+
+            const targetId = pendingTargetId || highlightedHospitalId;
+            if (targetId) {
+                const matched = candidates.find((u) => String(u.hospitalId || '') === String(targetId));
+                if (matched) {
+                    localStorage.setItem(HOSPITAL_USER_KEY, JSON.stringify(matched));
+                    return matched;
+                }
+            }
+
+            const chosen = hospUser && hospUser.role === 'hospital' ? hospUser : candidates[0];
+            localStorage.setItem(HOSPITAL_USER_KEY, JSON.stringify(chosen));
+            return chosen;
+        }
+
+        function clearStalePendingCodeIfUserChanged(user) {
+            const currentIdentity = user
+                ? `${user.id || user._id || ''}:${user.email || ''}:${user.fullName || ''}:${user.hospitalId || ''}:${user.hospitalName || ''}`
+                : '';
+
+            if (lastSeenUserKey && currentIdentity !== lastSeenUserKey) {
+                pendingOneTimeCode = '';
+                pendingTargetId = '';
+                sessionStorage.removeItem('hospitalOneTimeCode');
+                sessionStorage.removeItem('hospitalTargetId');
+            }
+            lastSeenUserKey = currentIdentity;
+        }
+
+        function renderAuthBanner() {
+            const user = getSavedUser();
+            clearStalePendingCodeIfUserChanged(user);
+
+            if (user && user.role === 'hospital') {
+                const displayName = user.fullName || 'Hospital Staff';
+                const displayEmail = user.email ? ` • ${user.email}` : '';
+                const matchedHospital = hospitalsCache.find((h) => {
+                    const sameId =
+                        (pendingTargetId && String(h._id) === String(pendingTargetId)) ||
+                        (user.hospitalId && String(h._id) === String(user.hospitalId));
+                    const sameName =
+                        user.hospitalName &&
+                        String(h.name || '').trim().toLowerCase() === String(user.hospitalName || '').trim().toLowerCase();
+                    return sameId || sameName;
+                });
+
+                const displayHospital = matchedHospital?.name || user.hospitalName || 'Hospital Account';
+                staffStatusPill.textContent = `${displayName}${displayEmail} (${displayHospital})`;
+                logoutBtn.style.display = 'inline-block';
+
+                const codeMatchesUserHospital = Boolean(
+                    pendingOneTimeCode &&
+                    (
+                        !pendingTargetId ||
+                        !user.hospitalId ||
+                        String(pendingTargetId) === String(user.hospitalId) ||
+                        (matchedHospital &&
+                            user.hospitalName &&
+                            String(matchedHospital.name || '').trim().toLowerCase() === String(user.hospitalName || '').trim().toLowerCase())
+                    )
+                );
+
+                if (codeMatchesUserHospital) {
+                    sessionBanner.classList.add('visible');
+                    sessionBanner.innerHTML =
+                        `<strong>Active Login Code:</strong> <code>${escapeHtml(pendingOneTimeCode)}</code> for ` +
+                        `<strong>${escapeHtml(displayHospital)}</strong> (${escapeHtml(displayName)}${escapeHtml(displayEmail)}). ` +
+                        `Click your hospital card below to enter this code and unlock the workspace.`;
+                } else {
+                    sessionBanner.classList.remove('visible');
+                    sessionBanner.innerHTML = '';
+                }
+            } else {
+                staffStatusPill.textContent = 'Not signed in as hospital staff';
+                logoutBtn.style.display = 'none';
+                sessionBanner.classList.remove('visible');
+                sessionBanner.innerHTML = '';
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function countIncomingSignalsForHospital(hospitalName) {
+            const target = String(hospitalName || '').trim().toLowerCase();
+            if (!target) return 0;
+
+            const activeStatuses = ['Pending', 'Claimed', 'Dispatched', 'En Route', 'Arrived', 'Accepted'];
+            const dbMatches = requestsCache.filter(
+                (r) =>
+                    String(r.assignedHospital || '').trim().toLowerCase() === target &&
+                    activeStatuses.includes(r.status)
+            );
+
+            let localMatches = [];
+            try {
+                const raw = JSON.parse(localStorage.getItem(HOSPITAL_SIGNAL_STORAGE_KEY) || '[]');
+                if (Array.isArray(raw)) {
+                    localMatches = raw.filter(
+                        (s) =>
+                            String(s.hospitalName || '').trim().toLowerCase() === target &&
+                            !dbMatches.some(
+                                (d) =>
+                                    String(d.phoneNumber || '') === String(s.contactNumber || '') &&
+                                    String(d.patientName || '').toLowerCase() === String(s.fullName || '').toLowerCase()
+                            )
+                    );
+                }
+            } catch { }
+
+            return dbMatches.length + localMatches.length;
+        }
+
+        function openVerifyModal(hospital) {
+            activeHospital = hospital;
+            modalHospitalName.textContent = hospital.name;
+
+            const isMatchingCodeHospital =
+                pendingOneTimeCode &&
+                (!pendingTargetId || String(pendingTargetId) === String(hospital._id));
+
+            accessCodeInput.value = isMatchingCodeHospital ? pendingOneTimeCode : '';
+            modalErrorBox.classList.remove('visible');
+            modalErrorBox.textContent = '';
+            verifyModal.classList.add('open');
+            setTimeout(() => accessCodeInput.focus(), 50);
+        }
+
+        function closeVerifyModal() {
+            verifyModal.classList.remove('open');
+            activeHospital = null;
+            accessCodeInput.value = '';
+            modalErrorBox.classList.remove('visible');
+        }
+
+        async function loadHospitals() {
+            const q = searchInput.value.trim();
+            const url = q ? `/api/hospitals?search=${encodeURIComponent(q)}` : '/api/hospitals';
+            try {
+                const [hRes, rRes] = await Promise.all([
+                    fetch(url),
+                    fetch('/api/requests')
+                ]);
+                if (hRes.ok) hospitalsCache = await hRes.json();
+                if (rRes.ok) requestsCache = await rRes.json();
+                renderAuthBanner();
+                renderHospitals();
+            } catch {
+                renderAuthBanner();
+                renderHospitals();
+            }
+        }
+
+        function renderHospitals() {
+            if (!Array.isArray(hospitalsCache) || hospitalsCache.length === 0) {
+                hospitalGrid.innerHTML = '<p style="color:#52665f;">No matching Basavanagudi hospitals found.</p>';
+                return;
+            }
+
+            hospitalGrid.innerHTML = hospitalsCache.map((h) => {
+                const isHighlighted = highlightedHospitalId && String(h._id) === String(highlightedHospitalId);
+                const availBeds = Number(h.availableBeds ?? 0);
+                const isFull = availBeds <= 0;
+                const signalCount = countIncomingSignalsForHospital(h.name);
+
+                return `
+                    <div class="hospital-card ${isHighlighted ? 'highlighted' : ''} ${isFull ? 'full-card' : ''}" data-id="${escapeHtml(h._id)}">
+                        <div>
+                            <div class="badge-row">
+                                <span class="badge-24x7">24/7 EMERGENCY • ICU • OT • LAB</span>
+                                ${signalCount > 0 ? `<span class="badge-signal">● ${signalCount} Incoming Signal${signalCount > 1 ? 's' : ''}</span>` : ''}
+                            </div>
+                            <div class="hospital-name">${escapeHtml(h.name)}</div>
+                            <div class="hospital-address">${escapeHtml(h.address)} • ${escapeHtml(h.phoneNumber || '')}</div>
+
+                            <div class="stats-row">
+                                <div>
+                                    <div class="stat-val ${isFull ? 'zero' : ''}">${escapeHtml(availBeds)}</div>
+                                    <div class="stat-lbl">${isFull ? 'Full (0 Beds)' : 'Open Beds'}</div>
+                                </div>
+                                <div>
+                                    <div class="stat-val">${escapeHtml(h.icuBedsAvailable ?? h.icuBeds ?? 0)}</div>
+                                    <div class="stat-lbl">ICU Beds</div>
+                                </div>
+                                <div>
+                                    <div class="stat-val">${escapeHtml(h.totalBeds ?? 0)}</div>
+                                    <div class="stat-lbl">Total Beds</div>
+                                </div>
+                            </div>
+
+                            <div class="meta">
+                                <div><strong>Doctors:</strong> ${escapeHtml(h.doctors || h.leadDoctor || '24/7 Duty Team')}</div>
+                                <div><strong>OTs:</strong> ${escapeHtml(h.operationTheatres || '24/7 Surgical OTs')}</div>
+                                <div><strong>24/7 Diagnostics:</strong> ${escapeHtml(h.diagnostics24x7 || 'Lab, X-Ray, CT/ECG')}</div>
+                                <div><strong>Specializations:</strong> ${escapeHtml(h.specializations || 'Multi-Specialty')}</div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn-primary unlock-btn" data-hospital-id="${escapeHtml(h._id)}">
+                            Enter 5-Digit Security Code →
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.unlock-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-hospital-id');
+                    const found = hospitalsCache.find((item) => String(item._id) === String(id));
+                    if (found) openVerifyModal(found);
+                });
+            });
+        }
+
+        confirmCodeBtn.addEventListener('click', async () => {
+            if (!activeHospital) return;
+            const code = accessCodeInput.value.trim();
+            const savedUser = getSavedUser();
+            const userId = savedUser?.id || savedUser?._id || '';
+
+            modalErrorBox.classList.remove('visible');
+            modalErrorBox.textContent = '';
+
+            if (!/^\d{5}$/.test(code)) {
+                modalErrorBox.textContent = 'Please enter a valid 5-digit numeric security code.';
+                modalErrorBox.classList.add('visible');
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/hospitals/${encodeURIComponent(activeHospital._id)}/verify-code`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code, userId, email: savedUser?.email || '' })
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    modalErrorBox.textContent = data.error || `Incorrect 5-digit access code for ${activeHospital.name}.`;
+                    modalErrorBox.classList.add('visible');
+                    return;
+                }
+
+                pendingOneTimeCode = '';
+                pendingTargetId = '';
+                sessionStorage.removeItem('hospitalOneTimeCode');
+                sessionStorage.removeItem('hospitalTargetId');
+                sessionStorage.setItem('verifiedHospital', JSON.stringify(data.hospital));
+                window.location.href = `/hospital-workspace.html?id=${encodeURIComponent(data.hospital._id)}`;
+            } catch (err) {
+                modalErrorBox.textContent = 'Network error while verifying security code.';
+                modalErrorBox.classList.add('visible');
+            }
+        });
+
+        cancelModalBtn.addEventListener('click', closeVerifyModal);
+        verifyModal.addEventListener('click', (e) => {
+            if (e.target === verifyModal) closeVerifyModal();
+        });
+        accessCodeInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') confirmCodeBtn.click();
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem(HOSPITAL_USER_KEY);
+            const legacy = parseUserRecord(localStorage.getItem('lifeflowUser'));
+            if (legacy && legacy.role === 'hospital') {
+                localStorage.removeItem('lifeflowUser');
+            }
+            pendingOneTimeCode = '';
+            pendingTargetId = '';
+            sessionStorage.removeItem('hospitalOneTimeCode');
+            sessionStorage.removeItem('hospitalTargetId');
+            sessionStorage.removeItem('verifiedHospital');
+            renderAuthBanner();
+        });
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === HOSPITAL_SIGNAL_STORAGE_KEY) {
+                renderHospitals();
+            } else if (e.key === HOSPITAL_USER_KEY || e.key === 'lifeflowUser') {
+                renderAuthBanner();
+            }
+        });
+
+        searchInput.addEventListener('input', loadHospitals);
+        refreshBtn.addEventListener('click', loadHospitals);
+
+        renderAuthBanner();
+        loadHospitals();
+        setInterval(loadHospitals, 5000);
+    </script>
+</body>
+
+</html>

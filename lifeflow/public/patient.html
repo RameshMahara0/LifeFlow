@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeFlow - Request Emergency Dispatch</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="text-gray-800 font-sans bg-gray-50 flex flex-col min-h-screen justify-between">
+    <!-- Top Header with Clickable Profile Chip & Popover -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+                <!-- Clickable User Profile Icon / Chip + Popover -->
+                <div class="relative shrink-0">
+                    <button type="button" id="profileChipBtn"
+                        class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-full border border-gray-200 bg-gray-50 hover:bg-gray-100 transition cursor-pointer">
+                        <span id="userAvatarInitials"
+                            class="w-8 h-8 rounded-full bg-red-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
+                            P
+                        </span>
+                        <div class="text-left leading-tight hidden sm:block">
+                            <p id="headerUserName" class="text-xs font-bold text-gray-900 max-w-[130px] truncate">Guest
+                            </p>
+                            <p id="headerUserRole" class="text-[10px] text-gray-500">Patient</p>
+                        </div>
+                    </button>
+
+                    <div id="profileDetailPopover"
+                        class="hidden absolute left-0 mt-2 w-72 bg-white border border-gray-200 rounded-2xl shadow-lg p-4 z-50 text-xs space-y-2.5">
+                        <div class="flex items-center justify-between border-b border-gray-100 pb-2">
+                            <span class="font-bold text-gray-900 text-sm" id="popUserName">Guest Patient</span>
+                            <span class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 font-semibold text-[10px]"
+                                id="popUserRole">patient</span>
+                        </div>
+                        <div class="space-y-1.5 text-gray-600">
+                            <p><strong class="text-gray-800">Phone:</strong> <span id="popUserPhone">Not provided</span>
+                            </p>
+                            <p><strong class="text-gray-800">Email:</strong> <span id="popUserEmail">Not signed
+                                    in</span></p>
+                        </div>
+                        <div class="pt-2 border-t border-gray-100 flex items-center justify-between gap-2">
+                            <a href="/login.html?role=patient" class="text-red-600 font-semibold hover:underline">Sign
+                                In / Switch</a>
+                            <button type="button" id="popoverSignOutBtn"
+                                class="text-gray-600 hover:text-gray-900 font-semibold cursor-pointer">
+                                Sign Out
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <span class="hidden md:inline-block h-5 w-px bg-gray-200"></span>
+                <a href="/index.html"
+                    class="hidden md:inline-block text-lg font-bold text-red-600 tracking-tight">LifeFlow</a>
+                <span
+                    class="hidden lg:inline-flex items-center gap-1.5 text-xs font-medium bg-red-50 text-red-700 border border-red-200 px-2.5 py-0.5 rounded-full">
+                    <span class="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse"></span>
+                    Step 1 of 2 • Dispatch
+                </span>
+            </div>
+
+            <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+                <!-- Shown only after a driver accepts the submitted request -->
+                <a id="headerLiveTrackerLink" href="/patient-tracking.html"
+                    class="hidden text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg hover:bg-emerald-100">
+                    Live Tracker →
+                </a>
+                <a href="/index.html" class="text-xs sm:text-sm text-gray-600 hover:text-gray-900">
+                    ← Hub
+                </a>
+                <button type="button" id="patientSignOutBtn"
+                    class="hidden text-xs font-semibold text-gray-700 border border-gray-300 hover:bg-gray-100 px-3 py-1.5 rounded-lg cursor-pointer">
+                    Sign Out
+                </button>
+            </div>
+        </div>
+
+        <!-- Operational Strip -->
+        <div class="bg-gray-900 text-gray-200 text-xs">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+                <span>Active Dispatch Zone: <strong>Bengaluru Node</strong></span>
+                <span class="text-gray-400">National Emergency: <strong class="text-white">112</strong> • Ambulance:
+                    <strong class="text-white">108</strong></span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+        <!-- Page Heading -->
+        <div class="border-b border-gray-200 pb-5">
+            <p class="text-xs font-semibold uppercase tracking-wider text-red-600 mb-1">Patient Dispatch Portal</p>
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Request Emergency Ambulance</h1>
+            <p class="text-sm text-gray-500 mt-1">
+                Type any emergency condition or pick one from the Triage Priority List, enter your contact phone number
+                and pickup address, and dispatch. Once accepted by a responder, you will move automatically to the live
+                driver tracker.
+            </p>
+        </div>
+
+        <!-- Waiting for Driver Acceptance Banner (Only visible after submitting a request) -->
+        <section id="dispatchWaitingBox"
+            class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-600 animate-ping"></span>
+                        <h2 id="waitingHeadingText" class="text-base font-bold text-amber-950">Emergency Broadcasted to
+                            Nearby Ambulances</h2>
+                    </div>
+                    <p id="waitingDetailsText" class="text-xs sm:text-sm text-amber-900">
+                        Waiting for an available responder to accept your request. This page will automatically take you
+                        to the live ambulance map as soon as a driver accepts.
+                    </p>
+                </div>
+                <a id="manualOpenTrackingLink" href="/patient-tracking.html"
+                    class="hidden bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shrink-0 text-center">
+                    Driver Accepted • Open Live Tracker →
+                </a>
+            </div>
+        </section>
+
+        <!-- Two-Column Layout: Form (Left) + 15-Condition Priority List (Right) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-7 items-start">
+            <!-- Left 2 Cols: Emergency Dispatch Form -->
+            <section
+                class="lg:col-span-2 bg-white border border-gray-200 rounded-2xl shadow-sm p-6 sm:p-8 relative z-10">
+                <div class="flex items-center justify-between gap-2 mb-5">
+                    <h2 class="text-lg font-bold text-gray-900">Emergency Dispatch Details</h2>
+                    <span class="text-xs text-gray-400">Priority Queued</span>
+                </div>
+
+                <form id="emergencyForm" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="patientName" class="block text-xs font-semibold text-gray-700 mb-1">
+                                Patient Full Name
+                            </label>
+                            <input id="patientName" name="patientName" type="text" required
+                                placeholder="Enter patient full name"
+                                class="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-red-500">
+                        </div>
+
+                        <div>
+                            <label for="phoneNumber" class="block text-xs font-semibold text-gray-700 mb-1">
+                                Contact Phone Number (For Driver Call)
+                            </label>
+                            <input id="phoneNumber" name="phoneNumber" type="tel" required placeholder="e.g. 9876543210"
+                                class="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-red-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="emergencyType" class="block text-xs font-semibold text-gray-700 mb-1">
+                                Emergency Category (Type Any Condition)
+                            </label>
+                            <input id="emergencyType" name="emergencyType" type="text" required
+                                placeholder="e.g. Chest pain, snake bite, asthma attack, accident..."
+                                class="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-red-500">
+                        </div>
+
+                        <div>
+                            <label for="priorityScore" class="block text-xs font-semibold text-gray-700 mb-1">
+                                Triage Priority Score (1–10)
+                            </label>
+                            <input id="priorityScore" name="priorityScore" type="number" min="1" max="10" value="8"
+                                required
+                                class="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-red-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="address" class="block text-xs font-semibold text-gray-700">
+                                Exact Pickup Address &amp; Landmark
+                            </label>
+                            <button type="button" id="useGpsBtn"
+                                class="text-xs font-semibold text-red-600 hover:text-red-700 cursor-pointer">
+                                📍 Capture My Exact GPS
+                            </button>
+                        </div>
+                        <textarea id="address" name="address" rows="2" required
+                            placeholder="Enter street, locality, building/gate, and landmark"
+                            class="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-red-500"></textarea>
+                        <p id="autoGpsHint" class="text-[11px] text-gray-500 mt-1">
+                            Type any pickup address (geocoded automatically) or click "Capture My Exact GPS" for your
+                            current spot.
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="symptoms" class="block text-xs font-semibold text-gray-700 mb-1">
+                            Symptoms &amp; Access Notes for Driver
+                        </label>
+                        <textarea id="symptoms" name="symptoms" rows="2"
+                            placeholder="Describe key symptoms or gate/floor instructions for the driver"
+                            class="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-red-500"></textarea>
+                    </div>
+
+                    <p id="emergencyStatus" class="text-xs hidden"></p>
+
+                    <button type="submit" id="submitDispatchBtn"
+                        class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 rounded-lg transition cursor-pointer">
+                        Dispatch Emergency Request
+                    </button>
+                </form>
+
+                <!-- Resume Accepted Request by Phone -->
+                <div
+                    class="mt-6 pt-5 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <p class="text-xs text-gray-500">Already accepted by a driver? Check by phone:</p>
+                    <div class="flex gap-2">
+                        <input id="resumePhoneInput" type="tel" placeholder="Enter phone number"
+                            class="px-3 py-1.5 border border-gray-300 rounded-lg text-xs text-gray-900 bg-white">
+                        <button type="button" id="resumeTrackBtn"
+                            class="bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg cursor-pointer">
+                            Check Acceptance →
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column: 15-Condition Triage Priority List -->
+            <aside class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <h2 class="text-base font-bold text-gray-900">Triage Priority List</h2>
+                    <span class="text-[11px] font-semibold bg-red-50 text-red-700 px-2 py-0.5 rounded-full">15
+                        Conditions</span>
+                </div>
+                <p class="text-xs text-gray-500 mb-4">
+                    Click any condition to fill the category and priority score, or type your own above.
+                </p>
+                <div id="priorityChartList" class="space-y-2 max-h-[540px] overflow-y-auto pr-1"></div>
+            </aside>
+        </div>
+
+        <!-- Below-Form Content: Dispatch Readiness & Immediate Care Steps -->
+        <section class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 sm:p-8">
+            <div class="mb-5">
+                <h2 class="text-lg font-bold text-gray-900">While You Wait for the Ambulance</h2>
+                <p class="text-xs text-gray-500 mt-0.5">
+                    Practical steps to keep pickup fast, safe, and clear for incoming responders.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                <div class="p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-1.5">
+                    <span class="font-bold text-red-600 uppercase tracking-wider">01 • Keep Line Open</span>
+                    <h3 class="font-bold text-gray-900 text-sm">Stay Reachable by Phone</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        The ambulance driver can call the phone number entered above to confirm exact turning points or
+                        building access.
+                    </p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-1.5">
+                    <span class="font-bold text-red-600 uppercase tracking-wider">02 • Clear Entry</span>
+                    <h3 class="font-bold text-gray-900 text-sm">Unlock Gates &amp; Lifts</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Keep main gates, security barriers, and elevator access clear, and have someone ready at the
+                        ground entrance if possible.
+                    </p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-1.5">
+                    <span class="font-bold text-red-600 uppercase tracking-wider">03 • Patient Safety</span>
+                    <h3 class="font-bold text-gray-900 text-sm">Prepare Key Details</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Keep ongoing medications, allergies, and recent prescriptions handy to share with paramedics and
+                        the receiving hospital team.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Below-Form Content: Frequently Asked Questions -->
+        <section class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 sm:p-8">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">Frequently Asked Questions</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div class="p-4 rounded-xl bg-gray-50 border border-gray-100">
+                    <h3 class="font-bold text-gray-900 mb-1">What happens right after I click Dispatch?</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Your case enters the priority-sorted dispatch queue for drivers. As soon as a driver accepts it,
+                        you move to the live tracking page showing driver details, real-time map movement, and nearby
+                        hospitals.
+                    </p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-gray-50 border border-gray-100">
+                    <h3 class="font-bold text-gray-900 mb-1">Can I enter any custom emergency condition?</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Yes. The Emergency Category field is an open text field so you can type any specific condition
+                        alongside a 1–10 priority score.
+                    </p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-gray-50 border border-gray-100">
+                    <h3 class="font-bold text-gray-900 mb-1">How do I chat with my driver?</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Once redirected to the live tracking page, use the Messenger box to send suggestions or chat
+                        back and forth with your driver.
+                    </p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-gray-50 border border-gray-100">
+                    <h3 class="font-bold text-gray-900 mb-1">When do I see nearby hospitals and bed availability?</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        On the live tracking page, you can browse nearby hospitals with their specialists, facilities,
+                        and bed availability.
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Full Multi-Column Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-xs">
+            <div class="space-y-2">
+                <p class="text-base font-bold text-red-600">LifeFlow</p>
+                <p class="text-gray-500 leading-relaxed">
+                    Emergency medical dispatch, triage prioritization, and live ambulance coordination.
+                </p>
+            </div>
+
+            <div class="space-y-2">
+                <p class="font-bold uppercase tracking-wider text-gray-900">Patient Navigation</p>
+                <ul class="space-y-1.5 text-gray-600">
+                    <li><a href="/patient.html" class="hover:text-red-600">1. Dispatch Form &amp; Priority List</a></li>
+                    <li><a href="/login.html?role=patient" class="hover:text-red-600">Patient Sign In</a></li>
+                    <li><a href="/patient-register.html" class="hover:text-red-600">Create Patient Account</a></li>
+                </ul>
+            </div>
+
+            <div class="space-y-2">
+                <p class="font-bold uppercase tracking-wider text-gray-900">Emergency Numbers</p>
+                <ul class="space-y-1.5 text-gray-600">
+                    <li>National Emergency: <strong class="text-gray-900">112</strong></li>
+                    <li>Ambulance Dispatch: <strong class="text-gray-900">108</strong></li>
+                    <li>Active Node: <strong class="text-gray-900">Bengaluru Grid</strong></li>
+                </ul>
+            </div>
+
+            <div class="space-y-2">
+                <p class="font-bold uppercase tracking-wider text-gray-900">Responder Access</p>
+                <ul class="space-y-1.5 text-gray-600">
+                    <li><a href="/driver-login.html" class="hover:text-red-600">Driver Sign In</a></li>
+                    <li><a href="/driver-register.html" class="hover:text-red-600">Driver Registration</a></li>
+                    <li><a href="/index.html" class="hover:text-red-600">Role Selection Hub</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="border-t border-gray-100 py-4 px-4 sm:px-6 text-center text-xs text-gray-400">
+            © 2026 LifeFlow Emergency Dispatch Grid — Bengaluru Node
+        </div>
+    </footer>
+
+    <script>
+        (function initPatientDispatchPage() {
+            const PATIENT_USER_KEY = 'lifeflow_patient_user';
+            const TAB_PATIENT_USER_KEY = 'lifeflow_tab_patient_user';
+            const LEGACY_USER_KEYS = ['lifeflowUser', 'lifeflow_user', 'currentUser', 'user'];
+            const ACCEPTED_STATUSES = new Set(['Claimed', 'Dispatched', 'En Route', 'Arrived', 'Accepted']);
+            const PRIORITY_CONDITIONS = [
+                { id: 'c1', label: 'Cardiac Arrest / Chest Pain', priority: 10, note: 'Immediate defibrillation & cath/ICU readiness' },
+                { id: 'c2', label: 'Severe Uncontrolled Bleeding', priority: 10, note: 'Hemorrhage control & blood transfusion' },
+                { id: 'c3', label: 'Road Traffic Accident (Polytrauma)', priority: 9, note: 'Trauma stabilization & orthopedic/neuro care' },
+                { id: 'c4', label: 'Severe Breathing Difficulty / Hypoxia', priority: 9, note: 'Airway support, oxygen & respiratory ICU' },
+                { id: 'c5', label: 'Stroke / Sudden Neurological Deficit', priority: 9, note: 'Rapid neuro assessment & brain imaging' },
+                { id: 'c6', label: 'Unconscious / Unresponsive State', priority: 9, note: 'Airway protection & metabolic/neuro workup' },
+                { id: 'c7', label: 'Maternity / Active Labor Complication', priority: 8, note: 'Obstetric emergency & neonatal support' },
+                { id: 'c8', label: 'Severe Anaphylaxis / Allergic Reaction', priority: 8, note: 'Epinephrine, airway monitoring & IV fluids' },
+                { id: 'c9', label: 'Major Burns / Scald Injury', priority: 8, note: 'Fluid resuscitation, wound care & pain control' },
+                { id: 'c10', label: 'Active Seizures / Convulsions', priority: 8, note: 'Seizure control & neurological evaluation' },
+                { id: 'c11', label: 'Severe Abdominal Pain / Appendicitis', priority: 7, note: 'Surgical review, ultrasound & IV analgesia' },
+                { id: 'c12', label: 'High Fever with Dehydration / Rigors', priority: 7, note: 'IV hydration, fever panel & infection check' },
+                { id: 'c13', label: 'Fracture / Dislocation (Non-Life-Threatening)', priority: 6, note: 'Immobilization, X-ray & ortho consultation' },
+                { id: 'c14', label: 'Persistent Vomiting / Dizziness', priority: 6, note: 'Electrolyte check, vitals & anti-emetic care' },
+                { id: 'c15', label: 'Minor Cut / Sprain / Urgent Checkup', priority: 5, note: 'Wound dressing, tetanus check & outpatient review' }
+            ];
+
+            const formEl = document.getElementById('emergencyForm');
+            const statusEl = document.getElementById('emergencyStatus');
+            const submitBtn = document.getElementById('submitDispatchBtn');
+            const chartListEl = document.getElementById('priorityChartList');
+            const addressInput = document.getElementById('address');
+            const useGpsBtn = document.getElementById('useGpsBtn');
+            const autoGpsHint = document.getElementById('autoGpsHint');
+            const waitingBox = document.getElementById('dispatchWaitingBox');
+            const waitingHeadingText = document.getElementById('waitingHeadingText');
+            const waitingDetailsText = document.getElementById('waitingDetailsText');
+            const manualOpenLink = document.getElementById('manualOpenTrackingLink');
+            const headerLiveTrackerLink = document.getElementById('headerLiveTrackerLink');
+            const signOutBtn = document.getElementById('patientSignOutBtn');
+            const popoverSignOutBtn = document.getElementById('popoverSignOutBtn');
+            const resumePhoneInput = document.getElementById('resumePhoneInput');
+            const resumeTrackBtn = document.getElementById('resumeTrackBtn');
+
+            const profileChipBtn = document.getElementById('profileChipBtn');
+            const profileDetailPopover = document.getElementById('profileDetailPopover');
+            const headerUserName = document.getElementById('headerUserName');
+            const headerUserRole = document.getElementById('headerUserRole');
+            const userAvatarInitials = document.getElementById('userAvatarInitials');
+            const popUserName = document.getElementById('popUserName');
+            const popUserRole = document.getElementById('popUserRole');
+            const popUserPhone = document.getElementById('popUserPhone');
+            const popUserEmail = document.getElementById('popUserEmail');
+
+            let activeConditionId = null;
+            let acceptancePollTimer = null;
+            let lastAppliedPatientKey = '';
+            let isSubmittingDispatch = false;
+            let activeDispatchedRequestId = null;
+
+            formEl?.querySelectorAll('input, select, textarea, button').forEach((el) => {
+                el.disabled = false;
+            });
+
+            const nameEl = document.getElementById('patientName');
+            const phoneEl = document.getElementById('phoneNumber');
+            const typeInput = document.getElementById('emergencyType');
+            const priorityInput = document.getElementById('priorityScore');
+            const symptomsInput = document.getElementById('symptoms');
+            nameEl?.setAttribute('autocomplete', 'off');
+            phoneEl?.setAttribute('autocomplete', 'off');
+            resumePhoneInput?.setAttribute('autocomplete', 'off');
+
+            function isDriverAccepted(status) {
+                return ACCEPTED_STATUSES.has(String(status || '').trim());
+            }
+
+            function setTrackerUnlocked(unlocked, trackingUrl = '/patient-tracking.html') {
+                if (unlocked) {
+                    if (headerLiveTrackerLink) {
+                        headerLiveTrackerLink.href = trackingUrl;
+                        headerLiveTrackerLink.classList.remove('hidden');
+                    }
+                    if (manualOpenLink) {
+                        manualOpenLink.href = trackingUrl;
+                        manualOpenLink.classList.remove('hidden');
+                    }
+                } else {
+                    headerLiveTrackerLink?.classList.add('hidden');
+                    manualOpenLink?.classList.add('hidden');
+                }
+            }
+
+            setTrackerUnlocked(false);
+
+            function clearDispatchFormInputs() {
+                activeConditionId = null;
+                renderPriorityChart();
+                if (typeInput) typeInput.value = '';
+                if (priorityInput) priorityInput.value = '';
+                if (addressInput) {
+                    addressInput.value = '';
+                    delete addressInput.dataset.lat;
+                    delete addressInput.dataset.lng;
+                }
+                if (symptomsInput) symptomsInput.value = '';
+                if (autoGpsHint) {
+                    autoGpsHint.textContent = '';
+                    autoGpsHint.className = 'text-[11px] text-gray-500 mt-1 hidden';
+                }
+            }
+
+            function setDispatchButtonState(mode) {
+                if (!submitBtn) return;
+                if (mode === 'submitting') {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Locating & Dispatching...';
+                } else if (mode === 'pending') {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Request Sent — Waiting for Driver...';
+                } else {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Dispatch Emergency Request';
+                }
+            }
+
+            function extractUser(raw) {
+                if (!raw) return null;
+                try {
+                    const parsed = JSON.parse(raw);
+                    const u = parsed && parsed.user ? parsed.user : parsed;
+                    if (u && (u.fullName || u.email || u.phoneNumber || u.role)) return u;
+                } catch (_) { }
+                return null;
+            }
+
+            function getPatientIdentityKey(u) {
+                if (!u) return '';
+                return `${u.id || u._id || ''}|${(u.email || '').toLowerCase()}|${(u.phoneNumber || '').replace(/\D/g, '')}|${(u.fullName || '').trim().toLowerCase()}`;
+            }
+
+            function readStoredUser(forceFromLocal = false) {
+                const tabUser = extractUser(sessionStorage.getItem(TAB_PATIENT_USER_KEY));
+                if (!forceFromLocal && tabUser && (!tabUser.role || tabUser.role === 'patient')) {
+                    return tabUser;
+                }
+
+                const directLocal = extractUser(localStorage.getItem(PATIENT_USER_KEY));
+                if (directLocal && (!directLocal.role || directLocal.role === 'patient')) {
+                    sessionStorage.setItem(TAB_PATIENT_USER_KEY, JSON.stringify(directLocal));
+                    return directLocal;
+                }
+
+                for (const key of LEGACY_USER_KEYS) {
+                    const candidate = extractUser(localStorage.getItem(key));
+                    if (candidate && (!candidate.role || candidate.role === 'patient')) {
+                        sessionStorage.setItem(TAB_PATIENT_USER_KEY, JSON.stringify(candidate));
+                        return candidate;
+                    }
+                }
+                return null;
+            }
+
+            function resetDispatchStateForNewPatient() {
+                if (acceptancePollTimer) {
+                    clearInterval(acceptancePollTimer);
+                    acceptancePollTimer = null;
+                }
+                activeDispatchedRequestId = null;
+                isSubmittingDispatch = false;
+                setDispatchButtonState('ready');
+                sessionStorage.removeItem('lifeflowActiveRequestId');
+                waitingBox?.classList.add('hidden');
+                setTrackerUnlocked(false);
+                if (statusEl) {
+                    statusEl.textContent = '';
+                    statusEl.className = 'text-xs hidden';
+                }
+            }
+
+            function syncTopLeftProfile(forceFromLocal = false) {
+                const u = readStoredUser(forceFromLocal);
+                const nextKey = getPatientIdentityKey(u);
+                const patientChanged = nextKey !== lastAppliedPatientKey;
+
+                if (u) {
+                    const displayName = u.fullName || u.email || 'Patient';
+                    if (headerUserName) headerUserName.textContent = displayName;
+                    if (headerUserRole) headerUserRole.textContent = u.role || 'Patient';
+                    if (popUserName) popUserName.textContent = displayName;
+                    if (popUserRole) popUserRole.textContent = u.role || 'patient';
+                    if (popUserPhone) popUserPhone.textContent = u.phoneNumber || 'Not provided';
+                    if (popUserEmail) popUserEmail.textContent = u.email || 'Not provided';
+
+                    if (userAvatarInitials) {
+                        const words = String(displayName).trim().split(/\s+/);
+                        userAvatarInitials.textContent = words.length > 1
+                            ? (words[0][0] + words[1][0]).toUpperCase()
+                            : String(displayName)[0].toUpperCase();
+                    }
+                    signOutBtn?.classList.remove('hidden');
+
+                    if (!u.role || u.role === 'patient') {
+                        if (patientChanged) {
+                            resetDispatchStateForNewPatient();
+                            if (nameEl) nameEl.value = u.fullName || '';
+                            if (phoneEl) phoneEl.value = u.phoneNumber || '';
+                            if (resumePhoneInput) resumePhoneInput.value = u.phoneNumber || '';
+                            lastAppliedPatientKey = nextKey;
+                        } else {
+                            if (nameEl && u.fullName && !nameEl.value) nameEl.value = u.fullName;
+                            if (phoneEl && u.phoneNumber && !phoneEl.value) phoneEl.value = u.phoneNumber;
+                            if (resumePhoneInput && u.phoneNumber && !resumePhoneInput.value) resumePhoneInput.value = u.phoneNumber;
+                        }
+                    }
+                } else {
+                    if (patientChanged) {
+                        resetDispatchStateForNewPatient();
+                        if (nameEl) nameEl.value = '';
+                        if (phoneEl) phoneEl.value = '';
+                        if (resumePhoneInput) resumePhoneInput.value = '';
+                        lastAppliedPatientKey = '';
+                    }
+                    if (headerUserName) headerUserName.textContent = 'Guest';
+                    if (headerUserRole) headerUserRole.textContent = 'Patient';
+                    if (popUserName) popUserName.textContent = 'Guest Patient';
+                    if (popUserRole) popUserRole.textContent = 'guest';
+                    if (popUserPhone) popUserPhone.textContent = 'Not provided';
+                    if (popUserEmail) popUserEmail.textContent = 'Not signed in';
+                    if (userAvatarInitials) userAvatarInitials.textContent = 'P';
+                    signOutBtn?.classList.add('hidden');
+                }
+            }
+
+            profileChipBtn?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                profileDetailPopover?.classList.toggle('hidden');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!profileDetailPopover?.contains(e.target) && !profileChipBtn?.contains(e.target)) {
+                    profileDetailPopover?.classList.add('hidden');
+                }
+            });
+
+            function handleSignOut() {
+                if (acceptancePollTimer) clearInterval(acceptancePollTimer);
+                sessionStorage.removeItem(TAB_PATIENT_USER_KEY);
+                sessionStorage.removeItem('lifeflowActiveRequestId');
+                localStorage.removeItem('lifeflowActiveRequestId');
+                localStorage.removeItem('lifeflowActivePhone');
+                localStorage.removeItem(PATIENT_USER_KEY);
+                for (const k of LEGACY_USER_KEYS) {
+                    const u = extractUser(localStorage.getItem(k));
+                    if (!u || !u.role || u.role === 'patient') {
+                        localStorage.removeItem(k);
+                    }
+                }
+                window.location.href = '/index.html';
+            }
+
+            signOutBtn?.addEventListener('click', handleSignOut);
+            popoverSignOutBtn?.addEventListener('click', handleSignOut);
+
+            syncTopLeftProfile(false);
+            window.addEventListener('pageshow', () => {
+                syncTopLeftProfile(false);
+                setTrackerUnlocked(false);
+            });
+
+            function showStatus(msg, isError = false) {
+                if (!statusEl) return;
+                statusEl.textContent = msg;
+                statusEl.className = isError
+                    ? 'text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 block'
+                    : 'text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 block';
+            }
+
+            function renderPriorityChart() {
+                if (!chartListEl) return;
+                chartListEl.innerHTML = PRIORITY_CONDITIONS.map((item, idx) => {
+                    const isSelected = activeConditionId === item.id;
+                    const badgeClass = item.priority >= 9
+                        ? 'bg-red-100 text-red-800 border-red-200'
+                        : item.priority >= 7
+                            ? 'bg-amber-100 text-amber-800 border-amber-200'
+                            : 'bg-blue-100 text-blue-800 border-blue-200';
+                    return `
+                        <button type="button" data-condition-id="${item.id}"
+                                class="w-full text-left p-2.5 rounded-xl border transition cursor-pointer ${isSelected ? 'border-red-400 bg-red-50 ring-2 ring-red-100' : 'border-gray-200 bg-gray-50/70 hover:border-red-200'
+                        }">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="text-xs font-semibold text-gray-900">${idx + 1}. ${item.label}</p>
+                                    <p class="text-[11px] text-gray-500 mt-0.5">${item.note}</p>
+                                </div>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${badgeClass}">
+                                    P${item.priority}
+                                </span>
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            function applyCondition(label, priority, conditionId) {
+                activeConditionId = conditionId;
+                renderPriorityChart();
+                if (typeInput) typeInput.value = label;
+                if (priorityInput) priorityInput.value = String(priority);
+                showStatus(`Applied "${label}" → Priority ${priority}/10`);
+            }
+
+            chartListEl?.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-condition-id]');
+                if (!btn) return;
+                const found = PRIORITY_CONDITIONS.find((c) => c.id === btn.dataset.conditionId);
+                if (found) applyCondition(found.label, found.priority, found.id);
+            });
+
+            addressInput?.addEventListener('input', () => {
+                delete addressInput.dataset.lat;
+                delete addressInput.dataset.lng;
+                if (autoGpsHint) {
+                    autoGpsHint.textContent = 'Custom address entered — exact location will be geocoded on dispatch.';
+                    autoGpsHint.className = 'text-[11px] text-gray-500 mt-1';
+                }
+            });
+
+            async function geocodeTypedAddress(addressText) {
+                const clean = String(addressText || '').trim();
+                if (!clean) return null;
+
+                if (/kempegowda/i.test(clean) || /\bkia\b/i.test(clean)) {
+                    return { lat: 13.1986, lng: 77.7066 };
+                }
+
+                try {
+                    const query = /bengaluru|bangalore|karnataka|india/i.test(clean)
+                        ? clean
+                        : `${clean}, Bengaluru, Karnataka, India`;
+                    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(query)}`);
+                    if (res.ok) {
+                        const list = await res.json();
+                        if (Array.isArray(list) && list.length > 0) {
+                            const lat = Number(list[0].lat);
+                            const lng = Number(list[0].lon);
+                            if (!Number.isNaN(lat) && !Number.isNaN(lng)) {
+                                return { lat, lng };
+                            }
+                        }
+                    }
+                } catch (_) { }
+                return null;
+            }
+
+            useGpsBtn?.addEventListener('click', () => {
+                if (!navigator.geolocation) {
+                    showStatus('Geolocation is not supported in this browser.', true);
+                    return;
+                }
+                const orig = useGpsBtn.textContent;
+                useGpsBtn.textContent = '⏳ Locating...';
+                navigator.geolocation.getCurrentPosition(
+                    async (pos) => {
+                        const lat = pos.coords.latitude.toFixed(6);
+                        const lng = pos.coords.longitude.toFixed(6);
+                        let text = `GPS: ${lat}, ${lng} (Bengaluru)`;
+                        try {
+                            const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`);
+                            if (r.ok) {
+                                const geo = await r.json();
+                                if (geo?.display_name) text = `${geo.display_name} (GPS: ${lat}, ${lng})`;
+                            }
+                        } catch (_) { }
+                        addressInput.value = text;
+                        addressInput.dataset.lat = lat;
+                        addressInput.dataset.lng = lng;
+                        if (autoGpsHint) {
+                            autoGpsHint.textContent = `Pinned exact device GPS: ${lat}, ${lng}`;
+                            autoGpsHint.className = 'text-[11px] font-semibold text-emerald-700 mt-1';
+                        }
+                        useGpsBtn.textContent = orig;
+                        showStatus(`Exact pickup coordinates captured (${lat}, ${lng}).`);
+                    },
+                    () => {
+                        useGpsBtn.textContent = orig;
+                        showStatus('Location permission denied. Enter pickup address manually.', true);
+                    },
+                    { enableHighAccuracy: true, timeout: 10000 }
+                );
+            });
+
+            async function checkRequestAcceptance(requestId, phone) {
+                const res = await fetch(`/api/requests/${encodeURIComponent(requestId)}`);
+                if (!res.ok) return null;
+                const doc = await res.json();
+                if (!doc) return null;
+
+                if (isDriverAccepted(doc.status)) {
+                    const targetUrl = `/patient-tracking.html?id=${encodeURIComponent(requestId)}&phone=${encodeURIComponent(phone)}`;
+                    sessionStorage.setItem('lifeflowActiveRequestId', String(requestId));
+                    localStorage.setItem('lifeflowActiveRequestId', String(requestId));
+                    localStorage.setItem('lifeflowActivePhone', String(phone));
+                    setTrackerUnlocked(true, targetUrl);
+                    return { accepted: true, doc, targetUrl };
+                }
+
+                return { accepted: false, doc };
+            }
+
+            function startPollingForDriverAcceptance(requestId, phone) {
+                if (acceptancePollTimer) clearInterval(acceptancePollTimer);
+                activeDispatchedRequestId = String(requestId);
+                setDispatchButtonState('pending');
+
+                setTrackerUnlocked(false);
+                waitingBox?.classList.remove('hidden');
+                if (waitingHeadingText) {
+                    waitingHeadingText.textContent = 'Emergency Broadcasted to Nearby Ambulances';
+                }
+                if (waitingDetailsText) {
+                    waitingDetailsText.textContent =
+                        'Request submitted and pending driver acceptance. Live tracking will unlock and open automatically as soon as a driver accepts.';
+                }
+                waitingBox?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                acceptancePollTimer = setInterval(async () => {
+                    try {
+                        const result = await checkRequestAcceptance(requestId, phone);
+                        if (result && result.accepted) {
+                            clearInterval(acceptancePollTimer);
+                            const driverName = result.doc.claimedByDriver || 'Responder';
+                            const vehicle = result.doc.vehicleNumber || 'Ambulance';
+                            if (waitingHeadingText) {
+                                waitingHeadingText.textContent = 'Driver Accepted Your Request';
+                            }
+                            if (waitingDetailsText) {
+                                waitingDetailsText.textContent =
+                                    `Accepted by ${driverName} (${vehicle}). Opening live driver tracker...`;
+                            }
+                            window.location.href = result.targetUrl;
+                        }
+                    } catch (_) { }
+                }, 2500);
+            }
+
+            formEl?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                if (isSubmittingDispatch || activeDispatchedRequestId) {
+                    showStatus('Your request is already submitted and waiting for a driver.', false);
+                    return;
+                }
+
+                isSubmittingDispatch = true;
+                if (acceptancePollTimer) clearInterval(acceptancePollTimer);
+                sessionStorage.removeItem('lifeflowActiveRequestId');
+                localStorage.removeItem('lifeflowActiveRequestId');
+                setTrackerUnlocked(false);
+                setDispatchButtonState('submitting');
+
+                const addressText = addressInput.value.trim();
+                let resolvedLat = addressInput.dataset.lat ? Number(addressInput.dataset.lat) : undefined;
+                let resolvedLng = addressInput.dataset.lng ? Number(addressInput.dataset.lng) : undefined;
+
+                if (resolvedLat === undefined || resolvedLng === undefined) {
+                    const geo = await geocodeTypedAddress(addressText);
+                    if (geo) {
+                        resolvedLat = geo.lat;
+                        resolvedLng = geo.lng;
+                    }
+                }
+
+                const payload = {
+                    patientName: nameEl.value.trim(),
+                    phoneNumber: phoneEl.value.trim(),
+                    emergencyType: (typeInput?.value || '').trim(),
+                    priorityScore: Number(priorityInput?.value || 7),
+                    address: addressText,
+                    symptoms: (symptomsInput?.value || '').trim(),
+                    lat: resolvedLat,
+                    lng: resolvedLng
+                };
+
+                let submittedSuccessfully = false;
+
+                try {
+                    const res = await fetch('/api/requests', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Failed to submit emergency request.');
+
+                    submittedSuccessfully = true;
+                    const reqId = data.request?._id;
+                    clearDispatchFormInputs();
+                    showStatus('Emergency request submitted (Status: Pending). Waiting for a driver to accept before opening live tracking.');
+                    if (reqId) {
+                        startPollingForDriverAcceptance(reqId, payload.phoneNumber);
+                    }
+                } catch (err) {
+                    showStatus(err.message, true);
+                } finally {
+                    isSubmittingDispatch = false;
+                    if (!submittedSuccessfully && !activeDispatchedRequestId) {
+                        setDispatchButtonState('ready');
+                    }
+                }
+            });
+
+            resumeTrackBtn?.addEventListener('click', async () => {
+                const phone = resumePhoneInput?.value.trim();
+                if (!phone) {
+                    showStatus('Please enter a phone number to check driver acceptance.', true);
+                    return;
+                }
+
+                try {
+                    const res = await fetch('/api/requests');
+                    if (!res.ok) throw new Error('Unable to check request status right now.');
+                    const list = await res.json();
+                    const cleanPhone = phone.replace(/\D/g, '');
+                    const matching = (Array.isArray(list) ? list : [])
+                        .filter((r) => String(r.phoneNumber || '').replace(/\D/g, '') === cleanPhone)
+                        .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+                    const latest = matching[0];
+                    if (!latest) {
+                        showStatus('No emergency request found for this phone number.', true);
+                        return;
+                    }
+
+                    if (!isDriverAccepted(latest.status)) {
+                        showStatus(`Request #${String(latest._id).slice(-6)} is still "${latest.status}". Live tracker opens only after a driver accepts.`, true);
+                        startPollingForDriverAcceptance(latest._id, phone);
+                        return;
+                    }
+
+                    const targetUrl = `/patient-tracking.html?id=${encodeURIComponent(latest._id)}&phone=${encodeURIComponent(phone)}`;
+                    sessionStorage.setItem('lifeflowActiveRequestId', String(latest._id));
+                    localStorage.setItem('lifeflowActiveRequestId', String(latest._id));
+                    localStorage.setItem('lifeflowActivePhone', phone);
+                    setTrackerUnlocked(true, targetUrl);
+                    window.location.href = targetUrl;
+                } catch (err) {
+                    showStatus(err.message, true);
+                }
+            });
+
+            renderPriorityChart();
+        })();
+    </script>
+</body>
+
+</html>

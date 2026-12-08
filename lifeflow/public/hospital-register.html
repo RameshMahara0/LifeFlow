@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hospital Staff Registration — LifeFlow</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f3f6f5;
+            display: flex;
+            flex-direction: column;
+            color: #16221e;
+        }
+
+        .navbar {
+            width: 100%;
+            background: #ffffff;
+            border-bottom: 1px solid #dde6e2;
+            padding: 15px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(16, 42, 34, 0.04);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .nav-logo {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #0d7a52;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-logo span.pulse-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #dc2626;
+            display: inline-block;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+
+        .nav-links a {
+            font-size: 14.5px;
+            font-weight: 600;
+            color: #364942;
+            text-decoration: none;
+            padding: 6px 2px;
+            transition: color 0.15s ease;
+        }
+
+        .nav-links a:hover {
+            color: #0d7a52;
+        }
+
+        .nav-links a.nav-cta {
+            background: #eef7f3;
+            color: #0d7a52;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid #c6e4d8;
+        }
+
+        .nav-links a.nav-cta:hover {
+            background: #dff0e9;
+        }
+
+        .main-wrap {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 28px 20px;
+        }
+
+        .page-layout {
+            width: 100%;
+            max-width: 860px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.25fr) minmax(290px, 0.9fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (max-width: 780px) {
+            .page-layout {
+                grid-template-columns: 1fr;
+                max-width: 440px;
+            }
+        }
+
+        .card,
+        .domains-aside {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 26px;
+            box-shadow: 0 12px 32px rgba(16, 42, 34, 0.08);
+            border: 1px solid #e2eae6;
+        }
+
+        h1 {
+            font-size: 22px;
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            font-size: 13.5px;
+            color: #52665f;
+            margin-bottom: 18px;
+            line-height: 1.4;
+        }
+
+        .field {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #cad6d1;
+            font-size: 14px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #0d7a52;
+        }
+
+        .live-domain-box {
+            display: none;
+            margin-top: 8px;
+            padding: 8px 11px;
+            border-radius: 8px;
+            background: #e9f7f0;
+            border: 1px solid #9ad9bc;
+            color: #0b5e3f;
+            font-size: 12.5px;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+
+        .live-domain-box.visible {
+            display: block;
+        }
+
+        .live-domain-box.warn {
+            background: #fef6e7;
+            border-color: #f3cf8c;
+            color: #8a5300;
+        }
+
+        .alert {
+            display: none;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 14px;
+            line-height: 1.4;
+        }
+
+        .alert.error {
+            display: block;
+            background: #fdecea;
+            color: #9b1c1c;
+            border: 1px solid #f8b4b4;
+        }
+
+        .alert.success {
+            display: block;
+            background: #e9f7f0;
+            color: #0b5e3f;
+            border: 1px solid #9ad9bc;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 11px 16px;
+            border: none;
+            border-radius: 9px;
+            background: #0d7a52;
+            color: #fff;
+            font-size: 14.5px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 4px;
+        }
+
+        .btn-primary:hover {
+            background: #095e3f;
+        }
+
+        .footer-link {
+            margin-top: 16px;
+            text-align: center;
+            font-size: 13px;
+            color: #52665f;
+        }
+
+        .footer-link a {
+            color: #0d7a52;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .aside-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #0d7a52;
+        }
+
+        .aside-sub {
+            font-size: 12px;
+            color: #52665f;
+            margin-bottom: 12px;
+            line-height: 1.35;
+        }
+
+        .domain-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .domain-item {
+            background: #f6faf8;
+            border: 1px solid #e2eae6;
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 12px;
+            line-height: 1.35;
+        }
+
+        .domain-item strong {
+            display: block;
+            color: #16221e;
+            font-size: 12.5px;
+        }
+
+        .domain-item code {
+            color: #0b6e49;
+            font-size: 11.5px;
+            word-break: break-word;
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 13px 18px;
+            }
+
+            .nav-logo {
+                font-size: 20px;
+            }
+
+            .nav-links {
+                gap: 12px;
+            }
+
+            .nav-links a {
+                font-size: 13.5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="navbar">
+        <a href="/index.html" class="nav-logo" title="Back to Home">
+            <span class="pulse-dot"></span>
+            <span>LifeFlow</span>
+        </a>
+        <nav class="nav-links">
+            <a href="/index.html">Home</a>
+
+            <a href="/hospital-login.html" class="nav-cta">Staff Login</a>
+        </nav>
+    </header>
+
+    <div class="main-wrap">
+        <div class="page-layout">
+            <div class="card">
+                <h1>Hospital Staff Registration</h1>
+                <p class="subtitle">Register using an official email address matching your Basavanagudi 24/7 hospital
+                    domain.</p>
+
+                <div id="alertBox" class="alert"></div>
+
+                <form id="registerForm">
+                    <div class="field">
+                        <label for="fullName">Full Name</label>
+                        <input id="fullName" type="text" required placeholder="Dr. Ananya Rao" />
+                    </div>
+
+                    <div class="field">
+                        <label for="phoneNumber">Phone Number</label>
+                        <input id="phoneNumber" type="tel" required placeholder="+919800000000" />
+                    </div>
+
+                    <div class="field">
+                        <label for="email">Official Hospital Email</label>
+                        <input id="email" type="email" required placeholder="staff@bangalorehospital.co.in" />
+                        <div id="liveDomainBox" class="live-domain-box"></div>
+                    </div>
+
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <input id="password" type="password" required minlength="6" placeholder="Create password" />
+                    </div>
+
+                    <div class="field">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <input id="confirmPassword" type="password" required minlength="6"
+                            placeholder="Re-enter password" />
+                    </div>
+
+                    <button type="submit" class="btn-primary">Register Hospital Account</button>
+                </form>
+
+                <div class="footer-link">
+                    Already registered? <a href="/hospital-login.html">Sign in to generate your 5-digit code</a>
+                </div>
+            </div>
+
+            <aside class="domains-aside">
+                <div class="aside-title">Valid Domains (10 Hospitals)</div>
+                <div class="aside-sub">Basavanagudi 24/7 network email domains:</div>
+                <ul class="domain-list">
+                    <li class="domain-item">
+                        <strong>The Bangalore Hospital</strong>
+                        <code>@bangalorehospital.co.in</code>, <code>@bangalorehospital.org</code>
+                    </li>
+                    <li class="domain-item">
+                        <strong>Bharathi Multispeciality Hospital</strong>
+                        <code>@bharathihosp.com</code>, <code>@bharathihospital.in</code>
+                    </li>
+                    <li class="domain-item">
+                        <strong>KIMS Hospital</strong>
+                        <code>@kimsbangalore.edu.in</code>
+                    </li>
+                    <li class="domain-item">
+                        <strong>Trustwell Hospitals</strong>
+                        <code>@trustwellhospitals.com</code>
+                    </li>
+                    <li class="domain-item">
+                        <strong>Sri Shankara Cancer Hospital</strong>
+                        <code>@srishankaracancerhospital.org</code>, <code>@sschrc.org</code>
+                    </li>
+                    <li class="domain-item">
+                        <strong>Rangadore Memorial Hospital</strong>
+                        <code>@rmhospital.in</code>, <code>@rangadorememorialhospital.com</code>
+                    </li>
+                    <li class="domain-item">
+                        <strong>AV Hospital</strong>
+                        <code>@avhospital.co.in</code>
+                    </li>
+                    <li class="domain-item">
+                        <strong>Trinity Hospital &amp; Heart Foundation</strong>
+                        <code>@trinityhospitalbangalore.com</code>
+                    </li>
+                    <li class="domain-item">
+                        <strong>HIMAS Hospital</strong>
+                        <code>@himashospital.com</code>
+                    </li>
+                    <li class="domain-item">
+                        <strong>Brindhavvan Areion Hospital</strong>
+                        <code>@brindhavvanareionhospitals.com</code>
+                    </li>
+                </ul>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        const registerForm = document.getElementById('registerForm');
+        const alertBox = document.getElementById('alertBox');
+        const emailInput = document.getElementById('email');
+        const liveDomainBox = document.getElementById('liveDomainBox');
+
+        const VALID_HOSPITAL_DOMAINS = new Set([
+            'bangalorehospital.co.in',
+            'bangalorehospital.org',
+            'bharathihosp.com',
+            'bharathihospital.in',
+            'kimsbangalore.edu.in',
+            'trustwellhospitals.com',
+            'srishankaracancerhospital.org',
+            'sschrc.org',
+            'rmhospital.in',
+            'rangadorememorialhospital.com',
+            'avhospital.co.in',
+            'trinityhospitalbangalore.com',
+            'himashospital.com',
+            'brindhavvanareionhospitals.com'
+        ]);
+
+        emailInput.addEventListener('input', () => {
+            const raw = emailInput.value.trim().toLowerCase();
+            const atIndex = raw.indexOf('@');
+            if (atIndex === -1 || atIndex === raw.length - 1) {
+                liveDomainBox.className = 'live-domain-box';
+                liveDomainBox.textContent = '';
+                return;
+            }
+
+            const domain = raw.slice(atIndex + 1);
+            const matched = VALID_HOSPITAL_DOMAINS.has(domain);
+            liveDomainBox.className = matched ? 'live-domain-box visible' : 'live-domain-box visible warn';
+            liveDomainBox.textContent = matched
+                ? `Domain entered: @${domain} — Matched Basavanagudi hospital domain`
+                : `Domain entered: @${domain} — Not in the 10-hospital list on the right`;
+        });
+
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            alertBox.className = 'alert';
+
+            const fullName = document.getElementById('fullName').value.trim();
+            const phoneNumber = document.getElementById('phoneNumber').value.trim();
+            const email = emailInput.value.trim().toLowerCase();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (password !== confirmPassword) {
+                alertBox.className = 'alert error';
+                alertBox.textContent = 'Password and Confirm Password do not match.';
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/auth/hospital/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        fullName,
+                        phoneNumber,
+                        email,
+                        password,
+                        role: 'hospital'
+                    })
+                });
+
+                const rawText = await res.text();
+                let data = {};
+                try {
+                    data = rawText ? JSON.parse(rawText) : {};
+                } catch (_) {
+                    data = { error: rawText || `Server returned status ${res.status}` };
+                }
+
+                if (!res.ok) {
+                    alertBox.className = 'alert error';
+                    alertBox.textContent = data.error || 'Registration failed.';
+                    return;
+                }
+
+                alertBox.className = 'alert success';
+                alertBox.textContent = 'Registration successful! Redirecting to Hospital Staff Login...';
+                setTimeout(() => {
+                    window.location.href = '/hospital-login.html';
+                }, 900);
+            } catch (err) {
+                alertBox.className = 'alert error';
+                alertBox.textContent = 'Network error while registering.';
+            }
+        });
+    </script>
+</body>
+
+</html>

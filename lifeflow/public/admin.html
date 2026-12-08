@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeFlow - Hospital Admin Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+
+<body class="text-gray-800 font-sans">
+
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <span class="text-2xl font-black text-green-600">LifeFlow</span>
+                <span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">Hospital Admin
+                    Portal</span>
+            </div>
+            <div>
+                <a href="./driver.html" class="text-sm font-semibold text-blue-600 hover:underline mr-4">Driver
+                    Console</a>
+                <a href="./index.html" class="text-sm font-semibold text-gray-600 hover:text-red-600">&larr; Back to
+                    Hub</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-10">
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">Hospital Bed & Facility Management</h1>
+                <p class="text-gray-600 mt-1">Live overview of hospital availability across Bengaluru nodes.</p>
+            </div>
+            <button onclick="loadHospitals()"
+                class="bg-green-600 hover:bg-green-700 text-white font-bold px-4 py-2 rounded-lg text-sm transition shadow">
+                Refresh Status 🔄
+            </button>
+        </div>
+
+        <!-- Hospital Cards Container -->
+        <div id="hospitalList" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <p class="text-gray-500 col-span-2 text-center py-10">Loading hospital facility data...</p>
+        </div>
+    </main>
+
+    <!-- Admin JS -->
+    <script src="./js/admin.js"></script>
+</body>
+
+</html>

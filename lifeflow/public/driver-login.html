@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeFlow - Ambulance Responder Sign In</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="text-slate-800 font-sans bg-slate-100/80 flex flex-col min-h-screen justify-between antialiased">
+    <!-- Top Header (Matches Home Page Logo & Redirects to /index.html) -->
+    <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+            <a href="/index.html" class="inline-flex items-center gap-2.5 group" title="Return to LifeFlow Home">
+                <span class="text-xl font-bold text-red-600 tracking-tight group-hover:text-red-700 transition">
+                    LifeFlow
+                </span>
+                <span
+                    class="text-[11px] font-semibold bg-red-50 text-red-600 border border-red-200/80 px-2.5 py-0.5 rounded-full">
+                    Bengaluru Node
+                </span>
+            </a>
+
+            <a href="/index.html"
+                class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/70 px-3.5 py-2 rounded-lg transition">
+                ← Back to Hub
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Single-Column Responder Sign-In Card -->
+    <main class="flex-1 flex items-center justify-center px-4 py-10">
+        <div class="w-full max-w-md bg-white border border-slate-200/90 rounded-2xl shadow-md overflow-hidden">
+            <div class="h-1.5 w-full bg-gradient-to-r from-red-600 via-blue-600 to-blue-700"></div>
+
+            <div class="p-6 sm:p-8">
+                <div class="text-center pb-6 border-b border-slate-100">
+                    <span
+                        class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200/70 px-3 py-1 rounded-full mb-2.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+                        Responder Sign In
+                    </span>
+                    <h1 class="text-2xl font-bold text-slate-900 tracking-tight">
+                        Ambulance Driver Console Login
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
+                        Sign in with your registered responder credentials to claim calls and stream live GPS.
+                    </p>
+                </div>
+
+                <form id="driverLoginForm" class="mt-6 space-y-4">
+                    <div>
+                        <label for="loginIdentifier" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Responder Email or 10-Digit Phone Number
+                        </label>
+                        <input id="loginIdentifier" name="identifier" type="text" required
+                            placeholder="e.g. driver@lifeflow.com or 9876543210"
+                            class="w-full px-3.5 py-2.5 bg-slate-50/60 focus:bg-white border border-slate-300 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 transition">
+                    </div>
+
+                    <div>
+                        <label for="loginPassword" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Password
+                        </label>
+                        <input id="loginPassword" name="password" type="password" required
+                            placeholder="Enter your password"
+                            class="w-full px-3.5 py-2.5 bg-slate-50/60 focus:bg-white border border-slate-300 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 transition">
+                    </div>
+
+                    <div>
+                        <label for="vehicleNumber" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Active Vehicle Registration No. (Optional)
+                        </label>
+                        <input id="vehicleNumber" name="vehicleNumber" type="text" placeholder="e.g. KA-01-EM-9111"
+                            class="w-full px-3.5 py-2.5 bg-slate-50/60 focus:bg-white border border-slate-300 rounded-xl text-sm text-slate-900 uppercase placeholder:normal-case placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 transition">
+                    </div>
+
+                    <p id="driverLoginStatus" class="text-xs hidden"></p>
+
+                    <button type="submit"
+                        class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold py-3 px-4 rounded-xl text-sm shadow-sm hover:shadow transition cursor-pointer">
+                        Sign In to Responder Console 🚑
+                    </button>
+                </form>
+
+                <p class="text-center text-xs text-slate-500 mt-6 pt-5 border-t border-slate-100">
+                    New ambulance driver or responder?
+                    <a href="/driver-register.html"
+                        class="font-semibold text-blue-600 hover:text-blue-700 hover:underline">
+                        Create Responder Account
+                    </a>
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-6 text-center text-xs text-slate-400">
+        © 2026 LifeFlow Emergency Dispatch Grid — Bengaluru Node
+    </footer>
+
+    <script>
+        (function initDriverLogin() {
+            const form = document.getElementById('driverLoginForm');
+            const statusEl = document.getElementById('driverLoginStatus');
+            if (!form) return;
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const identifier = document.getElementById('loginIdentifier')?.value.trim();
+                const password = document.getElementById('loginPassword')?.value || '';
+                const vehicleNumber = document.getElementById('vehicleNumber')?.value.trim().toUpperCase();
+
+                if (statusEl) {
+                    statusEl.textContent = 'Signing in to responder account...';
+                    statusEl.className = 'text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-xl px-3.5 py-2.5 block';
+                }
+
+                try {
+                    const res = await fetch('/api/auth/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            emailOrPhone: identifier,
+                            identifier,
+                            password,
+                            role: 'driver',
+                            vehicleNumber
+                        })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) {
+                        throw new Error(data.message || data.error || 'Invalid responder credentials');
+                    }
+
+                    const userObj = { ...(data.user || data) };
+                    userObj.role = 'driver';
+                    if (vehicleNumber) userObj.vehicleNumber = vehicleNumber;
+                    const serialized = JSON.stringify(userObj);
+
+                    // Clear stale request/driver keys so the newly signed-in driver always loads
+                    sessionStorage.removeItem('lifeflowActiveRequestId');
+                    localStorage.removeItem('lifeflowActiveRequestId');
+                    ['lifeflowUser', 'lifeflow_user', 'currentUser', 'user', 'lifeflow_driver'].forEach((k) => {
+                        localStorage.removeItem(k);
+                    });
+
+                    sessionStorage.setItem('lifeflow_tab_driver_user', serialized);
+                    localStorage.setItem('lifeflow_driver_user', serialized);
+                    localStorage.setItem('lifeflowUser', serialized);
+
+                    window.location.href = '/driver.html';
+                } catch (err) {
+                    if (statusEl) {
+                        statusEl.textContent = err.message || 'Sign in failed. Check your credentials or backend login route.';
+                        statusEl.className = 'text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5 block';
+                    }
+                }
+            });
+        })();
+    </script>
+</body>
+
+</html>

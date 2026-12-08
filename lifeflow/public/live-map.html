@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LifeFlow — Exact Live Track Map</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        html,
+        body,
+        #map {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, sans-serif;
+        }
+
+        .hud {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            z-index: 1000;
+            background: rgba(15, 23, 42, 0.92);
+            color: #fff;
+            padding: 12px 14px;
+            border-radius: 12px;
+            max-width: 360px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+            font-size: 13px;
+        }
+
+        .hud-row {
+            margin-top: 6px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .hud button {
+            border: 0;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 12px;
+            background: #ef4444;
+            color: #fff;
+        }
+
+        .hud button.secondary {
+            background: #334155;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="hud">
+        <div><strong>Exact Ambulance Track</strong> <span id="unitLabel"></span></div>
+        <div id="coordsText" style="margin-top:4px;color:#cbd5e1;">Waiting for coordinates...</div>
+        <div class="hud-row">
+            <button type="button" id="followBtn">Follow: ON</button>
+            <button type="button" class="secondary" id="gmapsBtn">Google Maps</button>
+        </div>
+    </div>
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const requestId = params.get('requestId') || localStorage.getItem('lifeflowActiveRequestId') || '';
+        let ambLat = Number(params.get('ambLat')) || 12.9410;
+        let ambLng = Number(params.get('ambLng')) || 77.5655;
+        let pickupLat = Number(params.get('pickupLat')) || 12.9421;
+        let pickupLng = Number(params.get('pickupLng')) || 77.5683;
+        let vehicle = params.get('vehicle') || 'AMB';
+
+        let followMode = true;
+        const trackPoints = [];
+
+        const map = L.map('map').setView([ambLat, ambLng], 15);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
+
+        const pickupMarker = L.circleMarker([pickupLat, pickupLng], {
+            radius: 9, color: '#1d4ed8', fillColor: '#2563eb', fillOpacity: 0.95
+        }).addTo(map).bindPopup('Pickup Location');
+
+        const ambMarker = L.circleMarker([ambLat, ambLng], {
+            radius: 10, color: '#ffffff', weight: 3, fillColor: '#dc2626', fillOpacity: 1
+        }).addTo(map).bindPopup('Ambulance');
+
+        const exactTrackLine = L.polyline([], { color: '#dc2626', weight: 4, opacity: 0.9 }).addTo(map);
+
+        document.getElementById('unitLabel').textContent = `(${vehicle})`;
+
+        function pushTrackPoint(lat, lng) {
+            if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat === 0 || lng === 0) return;
+            const last = trackPoints[trackPoints.length - 1];
+            if (!last || last[0] !== lat || last[1] !== lng) {
+                trackPoints.push([lat, lng]);
+                exactTrackLine.setLatLngs(trackPoints);
+            }
+            ambMarker.setLatLng([lat, lng]);
+            document.getElementById('coordsText').textContent =
+                `Amb: ${lat.toFixed(5)}, ${lng.toFixed(5)} • Pts: ${trackPoints.length}`;
+            if (followMode) map.panTo([lat, lng], { animate: true });
+        }
+
+        pushTrackPoint(ambLat, ambLng);
+
+        document.getElementById('followBtn').addEventListener('click', (e) => {
+            followMode = !followMode;
+            e.target.textContent = `Follow: ${followMode ? 'ON' : 'OFF'}`;
+            if (followMode) map.panTo([ambLat, ambLng]);
+        });
+
+        document.getElementById('gmapsBtn').addEventListener('click', () => {
+            const url = `https://www.google.com/maps/dir/?api=1&origin=${ambLat},${ambLng}&destination=${pickupLat},${pickupLng}&travelmode=driving`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+        });
+
+        function applyDoc(doc) {
+            if (!doc) return;
+            if (doc.vehicleNumber) {
+                vehicle = doc.vehicleNumber;
+                document.getElementById('unitLabel').textContent = `(${vehicle})`;
+            }
+            if (doc.location?.lat && doc.location?.lng) {
+                pickupLat = Number(doc.location.lat);
+                pickupLng = Number(doc.location.lng);
+                pickupMarker.setLatLng([pickupLat, pickupLng]);
+            }
+            if (doc.ambulanceLocation?.lat && doc.ambulanceLocation?.lng) {
+                ambLat = Number(doc.ambulanceLocation.lat);
+                ambLng = Number(doc.ambulanceLocation.lng);
+                pushTrackPoint(ambLat, ambLng);
+            }
+        }
+
+        async function pollOnce() {
+            if (!requestId) return;
+            try {
+                const res = await fetch(`/api/requests/${encodeURIComponent(requestId)}`);
+                if (res.ok) applyDoc(await res.json());
+            } catch (_) { }
+        }
+
+        if (requestId) {
+            const es = new EventSource(`/api/requests/${encodeURIComponent(requestId)}/stream`);
+            es.addEventListener('request-update', (ev) => {
+                try { applyDoc(JSON.parse(ev.data)); } catch (_) { }
+            });
+            pollOnce();
+            setInterval(pollOnce, 2500);
+        }
+    </script>
+</body>
+
+</html>

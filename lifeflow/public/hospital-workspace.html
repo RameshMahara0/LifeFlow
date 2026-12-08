@@ -1,0 +1,2132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LifeFlow — Hospital ER &amp; Bed Desk</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background: #f3f5f8;
+            color: #1e293b;
+            padding-bottom: 56px;
+        }
+
+        .topbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 13px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand {
+            font-size: 19px;
+            font-weight: 800;
+            color: #dc2626;
+        }
+
+        .pill-ok {
+            font-size: 12px;
+            font-weight: 600;
+            color: #047857;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .top-links {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .top-links a,
+        .top-links button {
+            background: none;
+            border: none;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #334155;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .top-links a:hover,
+        .top-links button:hover {
+            color: #0f172a;
+        }
+
+        .container {
+            max-width: 1040px;
+            margin: 22px auto;
+            padding: 0 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px 22px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+
+        .hero-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .kicker {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: #059669;
+            margin-bottom: 4px;
+        }
+
+        .h-name {
+            font-size: 23px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .h-addr {
+            font-size: 13px;
+            color: #475569;
+            margin-top: 4px;
+        }
+
+        .bed-box {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px 18px;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .bed-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .metric-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #64748b;
+            letter-spacing: 0.04em;
+        }
+
+        .metric-val {
+            font-size: 26px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .metric-val.avail {
+            color: #047857;
+        }
+
+        .bed-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 10px;
+            align-items: center;
+        }
+
+        @media (max-width: 680px) {
+
+            .bed-metrics,
+            .bed-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .bed-btn {
+            padding: 11px 16px;
+            border-radius: 9px;
+            font-size: 13.5px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: transform 0.08s ease, opacity 0.15s ease;
+        }
+
+        .bed-btn:active {
+            transform: scale(0.99);
+        }
+
+        .bed-btn.add-bed {
+            background: #059669;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.22);
+        }
+
+        .bed-btn.add-bed:hover {
+            background: #047857;
+        }
+
+        .bed-btn.free-bed {
+            background: #ffffff;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+
+        .bed-btn.free-bed:hover {
+            background: #fef2f2;
+        }
+
+        #generatedSheetCard {
+            display: none;
+            border: 1.5px solid #cbd5e1;
+            background: #f8fafc;
+        }
+
+        #generatedSheetCard.visible {
+            display: block;
+        }
+
+        .sheet-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .sheet-img-frame {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            justify-content: center;
+            overflow-x: auto;
+        }
+
+        #triageSheetImg {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+        }
+
+        .sec-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        h2 {
+            font-size: 16.5px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .sub {
+            font-size: 12.5px;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        .sheet-sec {
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .sheet-sec:first-of-type {
+            margin-top: 4px;
+            padding-top: 0;
+            border-top: none;
+        }
+
+        .sheet-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: 0.02em;
+            margin-bottom: 12px;
+        }
+
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+
+        .row-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 720px) {
+
+            .row-2,
+            .row-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 5px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 13.5px;
+            color: #0f172a;
+            background: #ffffff;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #0f766e;
+        }
+
+        .pain-wrap {
+            margin-bottom: 12px;
+        }
+
+        .pain-scale {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        @media (max-width: 600px) {
+            .pain-scale {
+                grid-template-columns: repeat(5, 1fr);
+            }
+        }
+
+        .pain-btn {
+            padding: 8px 4px;
+            border: 1px solid #94a3b8;
+            border-radius: 6px;
+            background: #ffffff;
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .pain-btn.active {
+            background: #dc2626;
+            color: #ffffff;
+            border-color: #dc2626;
+        }
+
+        .pain-ends {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11.5px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .priority-row {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            padding-top: 2px;
+        }
+
+        .chk-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #0f172a;
+            cursor: pointer;
+        }
+
+        .chk-label input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            accent-color: #0f766e;
+            cursor: pointer;
+        }
+
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 9px;
+            margin-top: 6px;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 760px) {
+            .test-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .test-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .test-chip {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #f8fafc;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e293b;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.12s ease, border-color 0.12s ease;
+        }
+
+        .test-chip input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #0f766e;
+            cursor: pointer;
+        }
+
+        .test-chip.selected {
+            background: #ecfdf5;
+            border-color: #059669;
+            color: #065f46;
+        }
+
+        .consent-box {
+            font-size: 13px;
+            line-height: 1.55;
+            color: #334155;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 13px 15px;
+            margin-bottom: 14px;
+        }
+
+        .consent-note {
+            margin-top: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #0f766e;
+        }
+
+        .sig-single-line-wrap {
+            margin-top: 18px;
+            padding-top: 12px;
+        }
+
+        .sig-hr-line {
+            border-bottom: 1.5px solid #334155;
+            height: 28px;
+            width: 100%;
+        }
+
+        .sig-captions-below {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #334155;
+            flex-wrap: wrap;
+        }
+
+        .sig-side-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .btn {
+            padding: 8px 13px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            padding: 11px 18px;
+            background: #0f766e;
+            color: #ffffff;
+            font-size: 14px;
+        }
+
+        .btn-primary:hover {
+            background: #115e59;
+        }
+
+        .btn-accept {
+            background: #047857;
+            color: #ffffff;
+        }
+
+        .btn-accept:hover {
+            background: #065f46;
+        }
+
+        .btn-fill {
+            background: #1d4ed8;
+            color: #ffffff;
+        }
+
+        .btn-fill:hover {
+            background: #1e40af;
+        }
+
+        .btn-light {
+            background: #ffffff;
+            color: #334155;
+            border-color: #cbd5e1;
+        }
+
+        .btn-light:hover {
+            background: #f8fafc;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .banner {
+            display: none;
+            padding: 11px 15px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .banner.ok {
+            display: block;
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .banner.err {
+            display: block;
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .row-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            padding: 12px 14px;
+            background: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .row-card.signal-highlight {
+            border-color: #93c5fd;
+            background: #eff6ff;
+        }
+
+        .row-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .row-meta {
+            font-size: 12.5px;
+            color: #475569;
+            margin-top: 3px;
+        }
+
+        .pill {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-left: 6px;
+        }
+
+        .pill.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .pill.accepted {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .pill.admitted {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .empty {
+            font-size: 13px;
+            color: #64748b;
+            padding: 4px 0;
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 8mm;
+            }
+
+            html,
+            body {
+                height: auto !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .topbar,
+            #banner,
+            .container>.card:not(#generatedSheetCard),
+            .sheet-toolbar {
+                display: none !important;
+            }
+
+            .container {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                display: block !important;
+            }
+
+            #generatedSheetCard {
+                display: block !important;
+                border: none !important;
+                background: #ffffff !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            .sheet-img-frame {
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+                display: block !important;
+            }
+
+            #triageSheetImg {
+                display: block !important;
+                width: auto !important;
+                max-width: 100% !important;
+                max-height: 274mm !important;
+                height: auto !important;
+                margin: 0 auto !important;
+                box-shadow: none !important;
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand-wrap">
+            <span class="brand">LifeFlow</span>
+            <span class="pill-ok">● Verified Hospital Desk</span>
+        </div>
+        <nav class="top-links">
+            <a href="/hospital.html">Switch Hospital</a>
+            <button type="button" id="signOutBtn">Lock &amp; Sign Out</button>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div id="banner" class="banner"></div>
+
+        <!-- HOSPITAL HEADER + SIMPLE TOTAL / AVAILABLE BED CARD -->
+        <section class="card">
+            <div class="hero-top" style="margin-bottom: 16px;">
+                <div>
+                    <div class="kicker" id="hArea">BASAVANAGUDI 24/7 NETWORK</div>
+                    <h1 class="h-name" id="hName">Loading Hospital...</h1>
+                    <p class="h-addr" id="hAddress">Fetching facility details...</p>
+                </div>
+            </div>
+
+            <div class="bed-box">
+                <div class="bed-metrics">
+                    <div class="metric-card">
+                        <span class="metric-label">Total Beds</span>
+                        <span class="metric-val" id="totalBedsVal">-</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">Available Beds</span>
+                        <span class="metric-val avail" id="availBedsVal">-</span>
+                    </div>
+                </div>
+                <div class="bed-actions">
+                    <button type="button" class="bed-btn add-bed" id="addBedBtn">+ Add Bed (Increase Available)</button>
+                    <button type="button" class="bed-btn free-bed" id="freeBedBtn">− Free / Occupy Bed (Decrease
+                        Available)</button>
+                    <button type="button" class="btn btn-light" id="refreshBtn">↻ Refresh</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- INCOMING SIGNALS FROM USER PORTAL -->
+        <section class="card">
+            <div class="sec-head">
+                <div>
+                    <h2>Incoming Patient Signals</h2>
+                    <p class="sub">Clicking <strong>Accept &amp; Notify</strong> sends an acceptance alert back to the
+                        patient. Clicking <strong>Load Patient Data</strong> fills the form below.</p>
+                </div>
+            </div>
+            <div id="incomingList" class="stack">
+                <div class="empty">No incoming patient signals right now.</div>
+            </div>
+        </section>
+
+        <!-- GENERATED TRIAGE SHEET IMAGE (SHOWN ABOVE FORM AFTER SUBMIT) -->
+        <section class="card" id="generatedSheetCard">
+            <div class="sheet-toolbar">
+                <div>
+                    <h2 id="sheetCardTitle">Generated Triage &amp; Admission Sheet</h2>
+                    <p class="sub">Ready to print or download as PNG image.</p>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-light" id="printSheetBtn">🖨 Print</button>
+                    <button type="button" class="btn btn-primary" id="downloadSheetBtn">⬇ Download PNG</button>
+                    <button type="button" class="btn btn-light" id="closeSheetBtn">Close</button>
+                </div>
+            </div>
+            <div class="sheet-img-frame">
+                <img id="triageSheetImg" alt="Generated Hospital Triage & Admission Sheet" />
+            </div>
+        </section>
+
+        <!-- EMERGENCY ADMISSION & TRIAGE FORM -->
+        <section class="card" id="triageFormCard">
+            <div class="sec-head">
+                <div>
+                    <h2>Emergency Triage &amp; Admission Form</h2>
+                    <p class="sub">Complete intake sheet with patient details, blood group, and triage notes.</p>
+                </div>
+                <button type="button" class="btn btn-light" id="resetFormBtn">Clear Form</button>
+            </div>
+
+            <form id="triageForm">
+                <input type="hidden" id="linkedRequestId" />
+                <input type="hidden" id="alreadyHeldBed" value="false" />
+
+                <!-- 1. PATIENT DETAILS -->
+                <div class="sheet-sec">
+                    <div class="sheet-title">1. PATIENT DETAILS</div>
+                    <div class="row-3">
+                        <div>
+                            <label for="fullName">Full Name *</label>
+                            <input type="text" id="fullName" required placeholder="Patient full name" />
+                        </div>
+                        <div>
+                            <label for="ageDob">Age / DOB</label>
+                            <input type="text" id="ageDob" placeholder="e.g., 34 yrs or 12/04/1992" />
+                        </div>
+                        <div>
+                            <label for="gender">Gender</label>
+                            <select id="gender">
+                                <option value="">Select gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row-3">
+                        <div>
+                            <label for="bloodGroup">Blood Group</label>
+                            <select id="bloodGroup">
+                                <option value="Unknown">Unknown / Crossmatch Pending</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O−</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A−</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B−</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB−</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="contactNumber">Contact Number *</label>
+                            <input type="text" id="contactNumber" required placeholder="10-digit phone number" />
+                        </div>
+                        <div>
+                            <label for="arrivalTime">Arrival / ETA Time</label>
+                            <input type="text" id="arrivalTime" placeholder="e.g., 09:15 PM" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. EMERGENCY CONTACT -->
+                <div class="sheet-sec">
+                    <div class="sheet-title">2. EMERGENCY CONTACT</div>
+                    <div class="row-3">
+                        <div>
+                            <label for="ecName">Name</label>
+                            <input type="text" id="ecName" placeholder="Emergency contact name" />
+                        </div>
+                        <div>
+                            <label for="ecRelationship">Relationship</label>
+                            <input type="text" id="ecRelationship" placeholder="e.g., Parent, Spouse, Sibling" />
+                        </div>
+                        <div>
+                            <label for="ecPhone">Phone</label>
+                            <input type="text" id="ecPhone" placeholder="Emergency contact phone" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. TRIAGE, SYMPTOMS & DIAGNOSTIC TESTS (OPTIONAL — MARKED BY DOCTOR) -->
+                <div class="sheet-sec">
+                    <div class="sheet-title">3. TRIAGE, SYMPTOMS &amp; DIAGNOSTIC TESTS</div>
+                    <div style="margin-bottom: 12px;">
+                        <label for="chiefComplaint">Chief Complaint *</label>
+                        <input type="text" id="chiefComplaint" required
+                            placeholder="Primary reason for emergency visit" />
+                    </div>
+
+                    <div class="pain-wrap">
+                        <label>Pain Level (1 = Minimal, 10 = Severe)</label>
+                        <input type="hidden" id="painLevel" value="5" />
+                        <div class="pain-scale" id="painScale"></div>
+                        <div class="pain-ends">
+                            <span>Minimal</span>
+                            <span>Severe</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 12px;">
+                        <label>Triage Priority</label>
+                        <div class="priority-row">
+                            <label class="chk-label"><input type="checkbox" name="priority" value="Critical" />
+                                Critical</label>
+                            <label class="chk-label"><input type="checkbox" name="priority" value="Urgent" checked />
+                                Urgent</label>
+                            <label class="chk-label"><input type="checkbox" name="priority" value="Non-Urgent" />
+                                Non-Urgent</label>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 8px;">
+                        <label id="testLabel">Tests &amp; Scans Available at This Hospital (Optional — marked by
+                            doctor)</label>
+                        <div class="test-grid" id="testGrid"></div>
+                        <div style="margin-bottom: 12px;">
+                            <label for="otherTests">Other / Doctor Test Note (Optional)</label>
+                            <input type="text" id="otherTests" placeholder="Leave blank if to be marked by doctor" />
+                        </div>
+                    </div>
+
+                    <div class="row-2">
+                        <div>
+                            <label for="allergies">Allergies</label>
+                            <input type="text" id="allergies" placeholder="Known drug or food allergies" />
+                        </div>
+                        <div>
+                            <label for="currentMedications">Current Medications</label>
+                            <input type="text" id="currentMedications" placeholder="Ongoing medications" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. CONSENT FOR EMERGENCY TREATMENT -->
+                <div class="sheet-sec">
+                    <div class="sheet-title">4. CONSENT FOR EMERGENCY TREATMENT</div>
+                    <div class="consent-box">
+                        <p>
+                            I authorize the medical staff to provide necessary emergency assessment and treatment. I
+                            acknowledge the medical team's emergency care and ongoing clinical management based on the
+                            triage details and current medications provided.
+                        </p>
+                        <p class="consent-note">
+                            Physical signatures will be collected upon arrival at the hospital desk.
+                        </p>
+                    </div>
+                    <div style="max-width: 260px;">
+                        <label for="consentDate">Intake Date</label>
+                        <input type="date" id="consentDate" />
+                    </div>
+
+                    <div class="sig-single-line-wrap">
+                        <div class="sig-hr-line"></div>
+                        <div class="sig-captions-below">
+                            <span>Patient / Attendant</span>
+                            <span>Hospital Duty Staff</span>
+                            <span>Attending / Triage Physician</span>
+                        </div>
+                        <div class="sig-side-label">
+                            Patient / Desk Side &nbsp;|&nbsp; Clinical Side
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 16px; display: flex; justify-content: flex-end;">
+                    <button type="submit" class="btn btn-primary">Submit Admission &amp; Reserve Bed</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ADMITTED PATIENTS -->
+        <section class="card">
+            <div class="sec-head">
+                <div>
+                    <h2>Admitted Patients</h2>
+                    <p class="sub">Discharging a patient frees +1 available bed automatically.</p>
+                </div>
+            </div>
+            <div id="admittedList" class="stack">
+                <div class="empty">No admitted patients currently in this facility.</div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const HOSPITAL_USER_KEY = 'lifeflow_hospital_user';
+        const TAB_HOSPITAL_USER_KEY = 'lifeflow_tab_hospital_user';
+        const HOSPITAL_SIGNAL_STORAGE_KEY = 'lifeflowHospitalIncomingSignals';
+        const HOSPITAL_ACCEPTANCE_KEY = 'lifeflowHospitalAcceptanceState';
+        const SUBMITTED_HOSPITAL_LOCK_KEY = 'lifeflowPatientSubmittedHospitalLock';
+
+        let hospitalData = null;
+        let allRequests = [];
+        let combinedIncomingItems = [];
+        let renderedHospitalIdForTests = '';
+        let lastGeneratedDataUrl = '';
+        let lastGeneratedFileName = 'triage-admission-form.png';
+
+        const HOSPITAL_TEST_CATALOG = {
+            'The Bangalore Hospital': [
+                'ECG', 'X-Ray', 'Blood Panel (CBC)', 'RFT / LFT Lab', 'Blood Sugar / HbA1c', 'Pre-Op Surgical Panel'
+            ],
+            'Bharathi Multispeciality Hospital': [
+                'ECG', 'X-Ray', 'Pathology Blood Panel', 'Renal / Dialysis Panel', 'Ultrasound (USG)', 'Surgical Pre-Op Panel'
+            ],
+            'KIMS Hospital (Kempegowda Institute of Medical Sciences)': [
+                'CT Scan', 'X-Ray', 'ECG', 'Central Lab CBC & Blood Panel', 'Blood Bank Crossmatch', 'ABG / Trauma Panel'
+            ],
+            'Trustwell Hospitals': [
+                '3T MRI', '128-Slice CT Scan', 'ECG', 'Blood Panel & Pathology', 'Blood Bank Crossmatch', 'Neuro / Cardiac Panel'
+            ],
+            'Sri Shankara Cancer Hospital & Research Centre': [
+                'Oncology Pathology', 'Molecular / Tumor Markers', 'CT / Imaging Scan', 'CBC & Coagulation Panel', 'Electrolytes / RFT', 'Pre-Chemo / Pre-Op Lab'
+            ],
+            'Rangadore Memorial Hospital': [
+                'CT Scan', 'Ultrasound (USG)', 'Blood Panel & Lab Reports', 'Renal / Nephrology Panel', 'ECG', 'Respiratory / ABG Panel'
+            ],
+            'AV Hospital': [
+                'Ultrasound (USG)', 'Digital X-Ray', 'Pathology Blood Panel', 'Pre-Op Laparoscopy Panel', 'Liver / Gastro Panel', 'Urine / Basic Lab'
+            ],
+            'Trinity Hospital & Heart Foundation': [
+                'ECG', 'Troponin-I', '2D Echo', 'Coronary Angiography / Cath', 'Carotid / Vascular Doppler', 'Cardiac Lipid & Blood Panel'
+            ],
+            'HIMAS Hospital': [
+                'ECG', 'X-Ray', 'Ultrasound (USG)', 'Blood Panel', 'Urine / Routine Lab', 'Pre-Op Panel'
+            ],
+            'Brindhavvan Areion Hospital': [
+                'ECG', 'X-Ray & Imaging', 'Pathology Lab Panel', 'Cardiac / Emergency Enzymes', 'Pediatric / Neonatal Lab', 'Blood Glucose & Electrolytes'
+            ]
+        };
+
+        const DEFAULT_TESTS = ['ECG', 'X-Ray', 'Blood Panel (CBC)', 'CT Scan', 'Ultrasound (USG)', 'Emergency Lab'];
+
+        function clearAllWorkflowLocks(requestId = '', contactNumber = '', fullName = '') {
+            try {
+                const activeId = localStorage.getItem('lifeflowActiveRequestId') || '';
+                if (!requestId || !activeId || String(activeId) === String(requestId)) {
+                    localStorage.removeItem('lifeflowActiveRequestId');
+                }
+
+                const storedLock = JSON.parse(localStorage.getItem(SUBMITTED_HOSPITAL_LOCK_KEY) || 'null');
+                if (
+                    storedLock &&
+                    (!contactNumber || String(storedLock.phoneNumber || '') === String(contactNumber))
+                ) {
+                    localStorage.removeItem(SUBMITTED_HOSPITAL_LOCK_KEY);
+                }
+
+                const storedAcc = JSON.parse(localStorage.getItem(HOSPITAL_ACCEPTANCE_KEY) || 'null');
+                if (
+                    storedAcc &&
+                    (!contactNumber || String(storedAcc.phoneNumber || '') === String(contactNumber))
+                ) {
+                    localStorage.removeItem(HOSPITAL_ACCEPTANCE_KEY);
+                }
+
+                const rawSignals = JSON.parse(localStorage.getItem(HOSPITAL_SIGNAL_STORAGE_KEY) || '[]');
+                if (Array.isArray(rawSignals)) {
+                    const remaining = rawSignals.filter((s) => {
+                        const samePhone = contactNumber && String(s.contactNumber || '') === String(contactNumber);
+                        const sameName = fullName && String(s.fullName || '').trim().toLowerCase() === String(fullName).trim().toLowerCase();
+                        return !(samePhone || sameName);
+                    });
+                    localStorage.setItem(HOSPITAL_SIGNAL_STORAGE_KEY, JSON.stringify(remaining));
+                }
+            } catch { }
+        }
+
+        function getTestsForHospital(h) {
+            if (h && h.name && HOSPITAL_TEST_CATALOG[h.name]) {
+                return HOSPITAL_TEST_CATALOG[h.name];
+            }
+            return DEFAULT_TESTS;
+        }
+
+        function renderHospitalTestCheckboxes(h) {
+            const hKey = String(h?._id || h?.name || 'default');
+            if (renderedHospitalIdForTests === hKey) return;
+            renderedHospitalIdForTests = hKey;
+
+            const tests = getTestsForHospital(h);
+            const grid = document.getElementById('testGrid');
+            document.getElementById('testLabel').textContent =
+                `Tests & Scans Available at ${h?.name || 'This Hospital'} (Optional — marked by doctor)`;
+
+            grid.innerHTML = tests.map((t) => `
+                <label class="test-chip">
+                    <input type="checkbox" name="diagTest" value="${t.replace(/"/g, '&quot;')}" />
+                    <span>${t}</span>
+                </label>
+            `).join('');
+
+            grid.querySelectorAll('input[name="diagTest"]').forEach((box) => {
+                box.addEventListener('change', () => {
+                    box.closest('.test-chip')?.classList.toggle('selected', box.checked);
+                });
+            });
+        }
+
+        const painScaleEl = document.getElementById('painScale');
+        const painInputEl = document.getElementById('painLevel');
+
+        function setPainLevelValue(val) {
+            const num = Math.min(10, Math.max(1, Number(val) || 5));
+            painInputEl.value = String(num);
+            painScaleEl.querySelectorAll('.pain-btn').forEach((b, idx) => {
+                b.classList.toggle('active', idx + 1 === num);
+            });
+        }
+
+        for (let i = 1; i <= 10; i++) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'pain-btn' + (i === 5 ? ' active' : '');
+            btn.textContent = String(i);
+            btn.addEventListener('click', () => setPainLevelValue(i));
+            painScaleEl.appendChild(btn);
+        }
+
+        const priorityBoxes = Array.from(document.querySelectorAll('input[name="priority"]'));
+
+        function setPriorityValue(priorityVal) {
+            const target = String(priorityVal || 'Urgent').trim().toLowerCase();
+            let matched = false;
+            priorityBoxes.forEach((box) => {
+                const isMatch = box.value.toLowerCase() === target;
+                box.checked = isMatch;
+                if (isMatch) matched = true;
+            });
+            if (!matched) {
+                priorityBoxes.forEach((box) => { box.checked = box.value === 'Urgent'; });
+            }
+        }
+
+        priorityBoxes.forEach((box) => {
+            box.addEventListener('change', () => {
+                if (box.checked) {
+                    priorityBoxes.forEach((other) => { if (other !== box) other.checked = false; });
+                } else if (!priorityBoxes.some((b) => b.checked)) {
+                    box.checked = true;
+                }
+            });
+        });
+
+        document.getElementById('consentDate').value = new Date().toISOString().slice(0, 10);
+
+        function showBanner(msg, isError = false) {
+            const el = document.getElementById('banner');
+            el.textContent = msg;
+            el.className = 'banner ' + (isError ? 'err' : 'ok');
+            setTimeout(() => { el.className = 'banner'; }, 4500);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function extractHospitalUser(raw) {
+            if (!raw) return null;
+            try {
+                const parsed = JSON.parse(raw);
+                const u = parsed && parsed.user ? parsed.user : parsed;
+                if (u && u.role === 'hospital') return u;
+            } catch { }
+            return null;
+        }
+
+        function getSavedHospitalUser(targetHospitalId = '') {
+            const tabUser = extractHospitalUser(sessionStorage.getItem(TAB_HOSPITAL_USER_KEY));
+            if (tabUser && (!targetHospitalId || !tabUser.hospitalId || String(tabUser.hospitalId) === String(targetHospitalId))) {
+                return tabUser;
+            }
+
+            const localUser = extractHospitalUser(localStorage.getItem(HOSPITAL_USER_KEY)) ||
+                extractHospitalUser(localStorage.getItem('lifeflowUser'));
+            if (localUser) {
+                sessionStorage.setItem(TAB_HOSPITAL_USER_KEY, JSON.stringify(localUser));
+                return localUser;
+            }
+            return tabUser;
+        }
+
+        function getTargetHospitalId() {
+            const params = new URLSearchParams(window.location.search);
+            const urlId = (params.get('id') || '').trim();
+            if (urlId) return urlId;
+            try {
+                const sessionVh = JSON.parse(sessionStorage.getItem('verifiedHospital') || 'null');
+                if (sessionVh && sessionVh._id) return sessionVh._id;
+                const user = getSavedHospitalUser();
+                if (user && user.hospitalId) return user.hospitalId;
+            } catch { }
+            return '';
+        }
+
+        function syncStaffHeader(hId) {
+            const user = getSavedHospitalUser(hId);
+            const pillEl = document.getElementById('staffStatusPill') || document.getElementById('workspaceStaffPill');
+            if (pillEl && user) {
+                const name = user.fullName || 'Hospital Staff';
+                const email = user.email ? ` • ${user.email}` : '';
+                pillEl.textContent = `${name}${email}`;
+            }
+        }
+
+        function findLocalSignalMatch(fullName, contactNumber, hName) {
+            try {
+                const raw = JSON.parse(localStorage.getItem(HOSPITAL_SIGNAL_STORAGE_KEY) || '[]');
+                if (!Array.isArray(raw)) return null;
+                const targetH = String(hName || '').trim().toLowerCase();
+                return raw.find((s) => {
+                    const sameHosp = !targetH || String(s.hospitalName || '').trim().toLowerCase() === targetH;
+                    const samePhone = contactNumber && String(s.contactNumber || '').trim() === String(contactNumber).trim();
+                    const sameName = fullName && String(s.fullName || '').trim().toLowerCase() === String(fullName).trim().toLowerCase();
+                    return sameHosp && (samePhone || sameName);
+                }) || null;
+            } catch {
+                return null;
+            }
+        }
+
+        function parseSignalDetailsFromRequest(req, hName) {
+            const localMatch = findLocalSignalMatch(req.patientName, req.phoneNumber, hName);
+            const hs = (req.hospitalSignal && typeof req.hospitalSignal === 'object')
+                ? req.hospitalSignal
+                : localMatch;
+
+            const sym = String(req.symptoms || '');
+            const parts = sym.split('|').map((s) => s.trim()).filter(Boolean);
+            const getField = (prefix) => {
+                const found = parts.find((p) => p.toLowerCase().startsWith(prefix.toLowerCase()));
+                return found ? found.slice(prefix.length).trim() : '';
+            };
+
+            const ecRaw = getField('Emergency Contact:');
+            const ecMatch = ecRaw.match(/^([^(]*)\(([^,]*),\s*([^)]*)\)$/);
+
+            let priority = hs?.priority || getField('Priority:');
+            if (!priority) {
+                const score = Number(req.priorityScore || 0);
+                priority = score >= 10 ? 'Critical' : score >= 7 ? 'Urgent' : 'Non-Urgent';
+            }
+
+            const painRaw = hs?.painLevel || getField('Pain:');
+            const painLevel = painRaw ? String(painRaw).split('/')[0].trim() : '5';
+
+            return {
+                itemKey: String(req._id || hs?.signalId || Date.now()),
+                requestId: req._id || '',
+                status: req.status || 'Pending',
+                hospitalName: hs?.hospitalName || req.assignedHospital || getField('[HOSPITAL_SIGNAL] Target Hospital:') || hName,
+                fullName: hs?.fullName || req.patientName || '',
+                ageDob: hs?.ageDob || getField('Age/DOB:') || '',
+                gender: hs?.gender || getField('Gender:') || '',
+                bloodGroup: hs?.bloodGroup || getField('Blood Group:') || 'Unknown',
+                contactNumber: hs?.contactNumber || req.phoneNumber || '',
+                arrivalTime: hs?.arrivalTime || getField('Arrival/ETA:') || '',
+                ecName: hs?.ecName || (ecMatch && ecMatch[1].trim() !== '-' ? ecMatch[1].trim() : ''),
+                ecRelationship: hs?.ecRelationship || (ecMatch && ecMatch[2].trim() !== '-' ? ecMatch[2].trim() : ''),
+                ecPhone: hs?.ecPhone || (ecMatch && ecMatch[3].trim() !== '-' ? ecMatch[3].trim() : ''),
+                chiefComplaint: hs?.chiefComplaint || req.emergencyType || '',
+                painLevel,
+                priority,
+                allergies: hs?.allergies || getField('Allergies:') || '',
+                currentMedications: hs?.currentMedications || getField('Meds:') || '',
+                consentDate: hs?.consentDate || getField('Consent Date:') || new Date().toISOString().slice(0, 10)
+            };
+        }
+
+        function getLocalSavedSignalsForHospital(hName) {
+            try {
+                const raw = JSON.parse(localStorage.getItem(HOSPITAL_SIGNAL_STORAGE_KEY) || '[]');
+                if (!Array.isArray(raw)) return [];
+                const target = hName.trim().toLowerCase();
+                return raw
+                    .filter((s) => String(s.hospitalName || '').trim().toLowerCase() === target)
+                    .map((s) => ({
+                        itemKey: String(s.signalId || `${s.contactNumber}-${s.createdAt}`),
+                        requestId: s.requestId || '',
+                        status: s.accepted ? 'Accepted' : 'Signal Received',
+                        hospitalName: s.hospitalName || hName,
+                        fullName: s.fullName || '',
+                        ageDob: s.ageDob || '',
+                        gender: s.gender || '',
+                        bloodGroup: s.bloodGroup || 'Unknown',
+                        contactNumber: s.contactNumber || '',
+                        arrivalTime: s.arrivalTime || '',
+                        ecName: s.ecName || '',
+                        ecRelationship: s.ecRelationship || '',
+                        ecPhone: s.ecPhone || '',
+                        chiefComplaint: s.chiefComplaint || '',
+                        painLevel: s.painLevel || '5',
+                        priority: s.priority || 'Urgent',
+                        allergies: s.allergies || '',
+                        currentMedications: s.currentMedications || '',
+                        consentDate: s.consentDate || new Date().toISOString().slice(0, 10)
+                    }));
+            } catch {
+                return [];
+            }
+        }
+
+        async function loadWorkspace() {
+            const hId = getTargetHospitalId();
+            if (!hId) {
+                window.location.href = '/hospital.html';
+                return;
+            }
+            syncStaffHeader(hId);
+
+            try {
+                const [hRes, rRes] = await Promise.all([
+                    fetch(`/api/hospitals/${encodeURIComponent(hId)}`),
+                    fetch('/api/requests')
+                ]);
+                if (!hRes.ok) throw new Error('Unable to load hospital.');
+                hospitalData = await hRes.json();
+                allRequests = rRes.ok ? await rRes.json() : [];
+                renderAll();
+            } catch (err) {
+                showBanner(err.message, true);
+            }
+        }
+
+        function renderAll() {
+            renderHospitalTestCheckboxes(hospitalData);
+
+            const hName = hospitalData.name;
+            const matching = allRequests.filter(
+                (r) => (r.assignedHospital || '').trim().toLowerCase() === hName.trim().toLowerCase()
+            );
+
+            // Exclude Completed and Admitted from Incoming Signals
+            const incomingDb = matching
+                .filter((r) => ['Pending', 'Claimed', 'Dispatched', 'En Route', 'Arrived', 'Accepted'].includes(r.status))
+                .map((r) => parseSignalDetailsFromRequest(r, hName));
+
+            const completedPhones = new Set(
+                matching
+                    .filter((r) => r.status === 'Completed' || r.status === 'Admitted')
+                    .map((r) => String(r.phoneNumber || '').trim())
+            );
+
+            const localSignals = getLocalSavedSignalsForHospital(hName).filter(
+                (loc) => !completedPhones.has(String(loc.contactNumber || '').trim())
+            );
+
+            const merged = [...incomingDb];
+            localSignals.forEach((loc) => {
+                const alreadyInDb = merged.some(
+                    (dbItem) =>
+                        dbItem.contactNumber === loc.contactNumber &&
+                        dbItem.fullName.toLowerCase() === loc.fullName.toLowerCase()
+                );
+                if (!alreadyInDb) merged.push(loc);
+            });
+            combinedIncomingItems = merged;
+
+            const admitted = matching.filter((r) => r.status === 'Admitted');
+
+            document.title = `LifeFlow — ${hName}`;
+            document.getElementById('hArea').textContent = `${(hospitalData.area || 'BASAVANAGUDI').toUpperCase()} 24/7 NETWORK`;
+            document.getElementById('hName').textContent = hName;
+            document.getElementById('hAddress').textContent = `${hospitalData.address} • ${hospitalData.phoneNumber}`;
+
+            document.getElementById('totalBedsVal').textContent = hospitalData.totalBeds ?? '-';
+            document.getElementById('availBedsVal').textContent = hospitalData.availableBeds ?? 0;
+
+            const incEl = document.getElementById('incomingList');
+            if (!combinedIncomingItems.length) {
+                incEl.innerHTML = `<div class="empty">No incoming patient signals for ${escapeHtml(hName)} right now.</div>`;
+            } else {
+                incEl.innerHTML = combinedIncomingItems.map((item) => {
+                    const isAccepted = item.status === 'Accepted';
+                    return `
+                        <div class="row-card signal-highlight">
+                            <div>
+                                <div class="row-title">
+                                    ${escapeHtml(item.fullName)} (${escapeHtml(item.contactNumber)})
+                                    <span class="pill ${isAccepted ? 'accepted' : 'pending'}">${escapeHtml(item.status)}</span>
+                                </div>
+                                <div class="row-meta">
+                                    <strong>${escapeHtml(item.chiefComplaint || 'Emergency')}</strong> •
+                                    Blood: ${escapeHtml(item.bloodGroup || 'Unknown')} •
+                                    Pain: ${escapeHtml(item.painLevel)}/10 •
+                                    Priority: ${escapeHtml(item.priority)}
+                                    ${item.arrivalTime ? ` • ETA: ${escapeHtml(item.arrivalTime)}` : ''}
+                                </div>
+                            </div>
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-accept" onclick="acceptAndLoadPatient('${escapeHtml(item.itemKey)}')">
+                                    ${isAccepted ? 'Reload Triage Form' : 'Accept & Load Form'}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const admEl = document.getElementById('admittedList');
+            if (!admitted.length) {
+                admEl.innerHTML = `<div class="empty">No admitted patients currently in ${escapeHtml(hName)}.</div>`;
+            } else {
+                admEl.innerHTML = admitted.map((r) => `
+                    <div class="row-card">
+                        <div>
+                            <div class="row-title">${escapeHtml(r.patientName)} (${escapeHtml(r.phoneNumber)}) <span class="pill admitted">Admitted</span></div>
+                            <div class="row-meta">${escapeHtml(r.emergencyType || 'Care')} — ${escapeHtml(r.symptoms || '')}</div>
+                        </div>
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-accept" onclick="completeCareAndFreeBed('${escapeHtml(r._id)}', '${escapeHtml(r.patientName).replace(/'/g, "\\'")}', '${escapeHtml(r.phoneNumber || '').replace(/'/g, "\\'")}')">
+                                Complete &amp; Free Bed (+1)
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function drawRoundRect(ctx, x, y, w, h, r) {
+            const radius = Math.min(r, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.arcTo(x + w, y, x + w, y + h, radius);
+            ctx.arcTo(x + w, y + h, x, y + h, radius);
+            ctx.arcTo(x, y + h, x, y, radius);
+            ctx.arcTo(x, y, x + w, y, radius);
+            ctx.closePath();
+        }
+
+        function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
+            const words = String(text || '').split(/\s+/).filter(Boolean);
+            if (!words.length) return y;
+
+            const lines = [];
+            let currentLine = '';
+
+            for (const word of words) {
+                const testLine = currentLine ? `${currentLine} ${word}` : word;
+                if (ctx.measureText(testLine).width <= maxWidth) {
+                    currentLine = testLine;
+                } else {
+                    if (currentLine) lines.push(currentLine);
+                    currentLine = word;
+                    if (lines.length >= maxLines) break;
+                }
+            }
+
+            if (lines.length < maxLines && currentLine) {
+                lines.push(currentLine);
+            }
+
+            lines.forEach((line, idx) => {
+                ctx.fillText(line, x, y + idx * lineHeight);
+            });
+
+            return y + (lines.length - 1) * lineHeight;
+        }
+
+        function renderTriageSheetImage(record) {
+            const canvas = document.createElement('canvas');
+            const W = 900;
+            const H = 1380;
+            canvas.width = W;
+            canvas.height = H;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, W, H);
+
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(18, 18, W - 36, H - 36);
+
+            const cx = 82;
+            const cy = 90;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = '#dc2626';
+            ctx.stroke();
+
+            ctx.fillStyle = '#2563eb';
+            ctx.fillRect(cx - 7, cy - 18, 14, 36);
+            ctx.fillRect(cx - 18, cy - 7, 36, 14);
+
+            const hDisplayName = hospitalData?.name || 'The Bangalore Hospital';
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '800 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            const nameEndY = drawWrappedText(ctx, hDisplayName, 132, 74, W - 178, 28, 2);
+
+            ctx.fillStyle = '#334155';
+            ctx.font = '500 16.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            const subY = nameEndY + 24;
+            ctx.fillText('Emergency Department - Triage & Admission Form', 132, subY);
+
+            const headerRuleY = Math.max(146, subY + 18);
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(46, headerRuleY);
+            ctx.lineTo(W - 46, headerRuleY);
+            ctx.stroke();
+
+            let y = headerRuleY + 36;
+
+            function sectionHeading(title) {
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '800 17px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+                ctx.fillText(title, 46, y);
+                y += 12;
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(46, y);
+                ctx.lineTo(W - 46, y);
+                ctx.stroke();
+                y += 24;
+            }
+
+            function fieldRow(leftLabel, leftVal, rightLabel, rightVal) {
+                ctx.font = '700 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+                ctx.fillStyle = '#0f172a';
+                ctx.fillText(`${leftLabel}: `, 46, y);
+                const lw = ctx.measureText(`${leftLabel}: `).width;
+                ctx.font = '500 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+                ctx.fillStyle = '#1e293b';
+                drawWrappedText(ctx, leftVal || '—', 46 + lw, y, 385 - lw, 20, 1);
+
+                if (rightLabel) {
+                    const rx = 470;
+                    ctx.font = '700 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+                    ctx.fillStyle = '#0f172a';
+                    ctx.fillText(`${rightLabel}: `, rx, y);
+                    const rw = ctx.measureText(`${rightLabel}: `).width;
+                    ctx.font = '500 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+                    ctx.fillStyle = '#1e293b';
+                    drawWrappedText(ctx, rightVal || '—', rx + rw, y, (W - 46) - (rx + rw), 20, 1);
+                }
+
+                y += 10;
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(46, y);
+                ctx.lineTo(435, y);
+                if (rightLabel) {
+                    ctx.moveTo(470, y);
+                    ctx.lineTo(W - 46, y);
+                }
+                ctx.stroke();
+                y += 24;
+            }
+
+            sectionHeading('1. PATIENT DETAILS');
+            fieldRow('Full Name', record.fullName, 'Blood Group', record.bloodGroup || 'Unknown');
+            fieldRow('Age/DOB', record.ageDob, 'Gender', record.gender);
+            fieldRow('Contact Number', record.contactNumber, 'Arrival Time', record.arrivalTime);
+
+            sectionHeading('2. EMERGENCY CONTACT');
+            fieldRow('Name', record.ecName, 'Relationship', record.ecRelationship);
+            fieldRow('Phone', record.ecPhone, null, null);
+
+            sectionHeading('3. TRIAGE, SYMPTOMS & DIAGNOSTIC TESTS');
+            ctx.font = '700 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText('Chief Complaint: ', 46, y);
+            const ccw = ctx.measureText('Chief Complaint: ').width;
+            ctx.font = '500 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            drawWrappedText(ctx, record.chiefComplaint || '—', 46 + ccw, y, W - 92 - ccw, 20, 1);
+            y += 10;
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.beginPath();
+            ctx.moveTo(46, y);
+            ctx.lineTo(W - 46, y);
+            ctx.stroke();
+            y += 24;
+
+            ctx.font = '700 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText('Pain Level', 46, y);
+            y += 10;
+
+            const boxW = 74;
+            const boxH = 36;
+            const gap = 7.5;
+            const painNum = Number(record.painLevel) || 5;
+            for (let n = 1; n <= 10; n++) {
+                const bx = 46 + (n - 1) * (boxW + gap);
+                const selected = n === painNum;
+                ctx.fillStyle = selected ? '#dc2626' : '#ffffff';
+                ctx.fillRect(bx, y, boxW, boxH);
+                ctx.strokeStyle = selected ? '#dc2626' : '#475569';
+                ctx.lineWidth = 1.4;
+                ctx.strokeRect(bx, y, boxW, boxH);
+
+                ctx.fillStyle = selected ? '#ffffff' : '#0f172a';
+                ctx.font = '700 15.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(String(n), bx + boxW / 2, y + 24);
+            }
+            ctx.textAlign = 'left';
+            y += boxH + 16;
+            ctx.font = '500 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillStyle = '#475569';
+            ctx.fillText('Minimal', 46, y);
+            ctx.textAlign = 'right';
+            ctx.fillText('Severe', W - 46, y);
+            ctx.textAlign = 'left';
+            y += 26;
+
+            ctx.font = '700 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText('Triage Priority', 46, y);
+
+            const priorities = ['Critical', 'Urgent', 'Non-Urgent'];
+            let px = 190;
+            priorities.forEach((p) => {
+                const checked = record.selectedPriority === p;
+                ctx.fillStyle = checked ? '#0f766e' : '#ffffff';
+                ctx.fillRect(px, y - 15, 20, 20);
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(px, y - 15, 20, 20);
+
+                if (checked) {
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    ctx.moveTo(px + 4, y - 5);
+                    ctx.lineTo(px + 9, y);
+                    ctx.lineTo(px + 16, y - 11);
+                    ctx.stroke();
+                }
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '600 15.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+                ctx.fillText(p, px + 28, y + 1);
+                px += 155;
+            });
+            y += 30;
+
+            ctx.font = '700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillStyle = '#1e293b';
+            y = drawWrappedText(
+                ctx,
+                `Tests & Scans Available at ${hDisplayName} (Optional — marked by doctor)`,
+                46,
+                y,
+                W - 92,
+                19,
+                2
+            );
+            y += 14;
+
+            const catalogTests = getTestsForHospital(hospitalData);
+            const selectedSet = new Set(record.selectedTests || []);
+            const cols = 3;
+            const chipGap = 12;
+            const chipW = (W - 92 - chipGap * (cols - 1)) / cols;
+            const chipH = 42;
+
+            catalogTests.forEach((testName, idx) => {
+                const col = idx % cols;
+                const row = Math.floor(idx / cols);
+                const chX = 46 + col * (chipW + chipGap);
+                const chY = y + row * (chipH + chipGap);
+                const isChecked = selectedSet.has(testName);
+
+                ctx.fillStyle = isChecked ? '#ecfdf5' : '#f8fafc';
+                ctx.strokeStyle = isChecked ? '#059669' : '#cbd5e1';
+                ctx.lineWidth = 1.4;
+                drawRoundRect(ctx, chX, chY, chipW, chipH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                const cbX = chX + 10;
+                const cbY = chY + 12;
+                const cbSize = 17;
+                ctx.fillStyle = isChecked ? '#0f766e' : '#ffffff';
+                ctx.strokeStyle = isChecked ? '#0f766e' : '#64748b';
+                ctx.lineWidth = 1.5;
+                drawRoundRect(ctx, cbX, cbY, cbSize, cbSize, 4);
+                ctx.fill();
+                ctx.stroke();
+
+                if (isChecked) {
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.moveTo(cbX + 4, cbY + 8.5);
+                    ctx.lineTo(cbX + 7.5, cbY + 12);
+                    ctx.lineTo(cbX + 13, cbY + 5);
+                    ctx.stroke();
+                }
+
+                ctx.fillStyle = isChecked ? '#065f46' : '#0f172a';
+                ctx.font = '700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+                drawWrappedText(ctx, testName, cbX + cbSize + 8, chY + 25, chipW - (cbSize + 24), 15, 1);
+            });
+
+            const chipRows = Math.ceil(catalogTests.length / cols);
+            y += chipRows * (chipH + chipGap) + 8;
+
+            ctx.font = '700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillStyle = '#1e293b';
+            ctx.fillText('Other / Doctor Test Note (Optional)', 46, y);
+            y += 22;
+
+            if (record.otherTests) {
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '500 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+                drawWrappedText(ctx, record.otherTests, 46, y - 5, W - 92, 18, 1);
+            }
+
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(46, y);
+            ctx.lineTo(W - 46, y);
+            ctx.stroke();
+            y += 30;
+
+            function boxedLine(lbl, val) {
+                ctx.font = '700 15.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+                ctx.fillStyle = '#0f172a';
+                ctx.fillText(`${lbl}:`, 46, y);
+
+                const boxX = 250;
+                const boxWidth = W - 46 - boxX;
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.2;
+                ctx.strokeRect(boxX, y - 18, boxWidth, 30);
+
+                ctx.font = '500 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+                ctx.fillStyle = '#1e293b';
+                drawWrappedText(ctx, val || 'None', boxX + 10, y + 3, boxWidth - 20, 18, 1);
+                y += 40;
+            }
+
+            boxedLine('Allergies', record.allergies);
+            boxedLine('Current Medications', record.currentMedications);
+
+            sectionHeading('4. CONSENT FOR EMERGENCY TREATMENT');
+            ctx.font = '400 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillStyle = '#1e293b';
+            y = drawWrappedText(
+                ctx,
+                'I authorize the medical staff to provide necessary emergency assessment and treatment. I acknowledge the medical team\'s emergency care and ongoing clinical management based on the triage details and current medications provided.',
+                46,
+                y,
+                W - 92,
+                21,
+                2
+            );
+            y += 22;
+            ctx.fillStyle = '#0f766e';
+            ctx.font = '600 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillText('Physical signatures collected upon arrival at the hospital desk.', 46, y);
+            y += 34;
+
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(46, y);
+            ctx.lineTo(W - 46, y);
+            ctx.stroke();
+            y += 20;
+
+            ctx.font = '700 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText('Patient / Attendant', 46, y);
+            ctx.textAlign = 'center';
+            ctx.fillText('Hospital Duty Staff', W / 2, y);
+            ctx.textAlign = 'right';
+            ctx.fillText('Attending / Triage Physician', W - 46, y);
+            ctx.textAlign = 'left';
+            y += 19;
+
+            ctx.font = '500 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillStyle = '#475569';
+            ctx.fillText('Patient / Desk Side  |  Clinical Side', 46, y);
+            ctx.textAlign = 'right';
+            ctx.fillText(`Intake Date: ${record.consentDate || ''}`, W - 46, y);
+            ctx.textAlign = 'left';
+            y += 24;
+
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(46, y);
+            ctx.lineTo(W - 46, y);
+            ctx.stroke();
+            y += 22;
+
+            ctx.font = '600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillStyle = '#334155';
+            ctx.textAlign = 'center';
+            drawWrappedText(
+                ctx,
+                `${hospitalData?.name || ''} | ${hospitalData?.address || ''} | ${hospitalData?.phoneNumber || ''}`,
+                W / 2,
+                y,
+                W - 92,
+                18,
+                2
+            );
+            ctx.textAlign = 'left';
+
+            lastGeneratedDataUrl = canvas.toDataURL('image/png');
+            const safeName = (record.fullName || 'patient').replace(/[^a-z0-9_-]/gi, '_');
+            lastGeneratedFileName = `Triage_Admission_${safeName}.png`;
+
+            const imgEl = document.getElementById('triageSheetImg');
+            imgEl.src = lastGeneratedDataUrl;
+            document.getElementById('sheetCardTitle').textContent =
+                `Generated Triage Sheet — ${record.fullName}`;
+
+            const cardEl = document.getElementById('generatedSheetCard');
+            cardEl.classList.add('visible');
+            cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        document.getElementById('printSheetBtn').addEventListener('click', () => window.print());
+
+        document.getElementById('downloadSheetBtn').addEventListener('click', () => {
+            if (!lastGeneratedDataUrl) return;
+            const a = document.createElement('a');
+            a.href = lastGeneratedDataUrl;
+            a.download = lastGeneratedFileName;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        });
+
+        document.getElementById('closeSheetBtn').addEventListener('click', () => {
+            document.getElementById('generatedSheetCard').classList.remove('visible');
+        });
+
+        document.getElementById('addBedBtn').addEventListener('click', async () => {
+            if (!hospitalData) return;
+            try {
+                const res = await fetch(`/api/hospitals/${hospitalData._id}/reserve-bed`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ wardType: 'Emergency', action: 'release', count: 1 })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Could not add bed.');
+                showBanner('Added +1 available bed.');
+                await loadWorkspace();
+            } catch (err) {
+                showBanner(err.message, true);
+            }
+        });
+
+        document.getElementById('freeBedBtn').addEventListener('click', async () => {
+            if (!hospitalData) return;
+            try {
+                const res = await fetch(`/api/hospitals/${hospitalData._id}/reserve-bed`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ wardType: 'Emergency', action: 'reserve', count: 1 })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Could not decrease available bed.');
+                showBanner('Decreased available beds by 1.');
+                await loadWorkspace();
+            } catch (err) {
+                showBanner(err.message, true);
+            }
+        });
+
+        function populateTriageFormFromSignal(signal) {
+            document.getElementById('linkedRequestId').value = signal.requestId || '';
+            document.getElementById('alreadyHeldBed').value = signal.requestId ? 'true' : 'false';
+
+            document.getElementById('fullName').value = signal.fullName || '';
+            document.getElementById('ageDob').value = signal.ageDob || '';
+            document.getElementById('gender').value = signal.gender || '';
+            document.getElementById('bloodGroup').value = signal.bloodGroup || 'Unknown';
+            document.getElementById('contactNumber').value = signal.contactNumber || '';
+            document.getElementById('arrivalTime').value =
+                signal.arrivalTime || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            document.getElementById('ecName').value = signal.ecName || '';
+            document.getElementById('ecRelationship').value = signal.ecRelationship || '';
+            document.getElementById('ecPhone').value = signal.ecPhone || '';
+
+            document.getElementById('chiefComplaint').value = signal.chiefComplaint || '';
+            setPainLevelValue(signal.painLevel);
+            setPriorityValue(signal.priority);
+            document.getElementById('allergies').value = signal.allergies || '';
+            document.getElementById('currentMedications').value = signal.currentMedications || '';
+
+            if (signal.consentDate) {
+                document.getElementById('consentDate').value = signal.consentDate;
+            }
+        }
+
+        async function acceptAndLoadPatient(itemKey) {
+            const signal = combinedIncomingItems.find((s) => String(s.itemKey) === String(itemKey));
+            if (!signal) return;
+
+            populateTriageFormFromSignal(signal);
+
+            try {
+                if (signal.requestId && signal.status !== 'Accepted') {
+                    const res = await fetch(`/api/requests/${encodeURIComponent(signal.requestId)}/status`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ status: 'Accepted' })
+                    });
+                    if (!res.ok) throw new Error('Could not accept patient.');
+
+                    try {
+                        await fetch(`/api/requests/${encodeURIComponent(signal.requestId)}/note`, {
+                            method: 'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                sender: 'Driver',
+                                note: `Hospital Accepted: ${hospitalData.name} (${hospitalData.phoneNumber}) has accepted your admission signal and reserved your emergency intake slot.`
+                            })
+                        });
+                    } catch { }
+                }
+
+                try {
+                    const raw = JSON.parse(localStorage.getItem(HOSPITAL_SIGNAL_STORAGE_KEY) || '[]');
+                    if (Array.isArray(raw)) {
+                        const updated = raw.map((s) => {
+                            if (
+                                String(s.hospitalName || '').toLowerCase() === String(hospitalData.name || '').toLowerCase() &&
+                                String(s.contactNumber || '') === String(signal.contactNumber || '')
+                            ) {
+                                return { ...s, accepted: true, acceptedAt: new Date().toISOString() };
+                            }
+                            return s;
+                        });
+                        localStorage.setItem(HOSPITAL_SIGNAL_STORAGE_KEY, JSON.stringify(updated));
+                    }
+
+                    localStorage.setItem(HOSPITAL_ACCEPTANCE_KEY, JSON.stringify({
+                        requestId: signal.requestId || '',
+                        patientName: signal.fullName,
+                        phoneNumber: signal.contactNumber,
+                        hospitalId: hospitalData._id,
+                        hospitalName: hospitalData.name,
+                        hospitalAddress: hospitalData.address,
+                        hospitalPhone: hospitalData.phoneNumber,
+                        status: 'Accepted',
+                        acceptedAt: new Date().toISOString()
+                    }));
+                } catch { }
+
+                document.getElementById('triageFormCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                showBanner(`Accepted ${signal.fullName}, notified patient, and loaded triage form.`);
+                await loadWorkspace();
+            } catch (err) {
+                showBanner(err.message, true);
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('triageForm').reset();
+            document.getElementById('linkedRequestId').value = '';
+            document.getElementById('alreadyHeldBed').value = 'false';
+            document.getElementById('consentDate').value = new Date().toISOString().slice(0, 10);
+            setPainLevelValue(5);
+            setPriorityValue('Urgent');
+            document.querySelectorAll('#testGrid input[name="diagTest"]').forEach((box) => {
+                box.checked = false;
+                box.closest('.test-chip')?.classList.remove('selected');
+            });
+        }
+
+        document.getElementById('resetFormBtn').addEventListener('click', resetForm);
+
+        document.getElementById('triageForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!hospitalData) return;
+
+            const linkedId = document.getElementById('linkedRequestId').value;
+            const alreadyHeld = document.getElementById('alreadyHeldBed').value === 'true';
+            const selectedPriority = priorityBoxes.find((b) => b.checked)?.value || 'Urgent';
+            const priorityScore = selectedPriority === 'Critical' ? 95 : selectedPriority === 'Urgent' ? 80 : 60;
+
+            const fullName = document.getElementById('fullName').value.trim();
+            const ageDob = document.getElementById('ageDob').value.trim();
+            const gender = document.getElementById('gender').value;
+            const bloodGroup = document.getElementById('bloodGroup').value;
+            const contactNumber = document.getElementById('contactNumber').value.trim();
+            const arrivalTime = document.getElementById('arrivalTime').value.trim();
+
+            const ecName = document.getElementById('ecName').value.trim();
+            const ecRelationship = document.getElementById('ecRelationship').value.trim();
+            const ecPhone = document.getElementById('ecPhone').value.trim();
+
+            const chiefComplaint = document.getElementById('chiefComplaint').value.trim();
+            const painLevel = document.getElementById('painLevel').value;
+            const selectedTests = Array.from(document.querySelectorAll('#testGrid input[name="diagTest"]:checked'))
+                .map((b) => b.value);
+            const otherTests = document.getElementById('otherTests').value.trim();
+
+            const allergies = document.getElementById('allergies').value.trim();
+            const currentMedications = document.getElementById('currentMedications').value.trim();
+            const consentDate = document.getElementById('consentDate').value;
+
+            const recordSnapshot = {
+                fullName, ageDob, gender, bloodGroup, contactNumber, arrivalTime,
+                ecName, ecRelationship, ecPhone, chiefComplaint, painLevel,
+                selectedPriority, selectedTests, otherTests, allergies, currentMedications, consentDate
+            };
+
+            const summary = [
+                ageDob ? `Age/DOB: ${ageDob}` : '',
+                gender ? `Gender: ${gender}` : '',
+                `Blood Group: ${bloodGroup}`,
+                arrivalTime ? `Arrival/ETA: ${arrivalTime}` : '',
+                (ecName || ecPhone) ? `Emergency Contact: ${ecName || '-'} (${ecRelationship || '-'}, ${ecPhone || '-'})` : '',
+                `Pain: ${painLevel}/10`,
+                `Priority: ${selectedPriority}`,
+                `Tests & Scans: ${selectedTests.length ? selectedTests.join(', ') : 'To be marked by doctor'}`,
+                otherTests ? `Doctor Test Note: ${otherTests}` : '',
+                allergies ? `Allergies: ${allergies}` : '',
+                currentMedications ? `Meds: ${currentMedications}` : '',
+                `Consent Logged (${consentDate || ''}) — Signatures on arrival`
+            ].filter(Boolean).join(' | ');
+
+            try {
+                if (linkedId) {
+                    const stRes = await fetch(`/api/requests/${linkedId}/status`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ status: 'Admitted' })
+                    });
+                    if (!stRes.ok) throw new Error('Could not admit patient.');
+                    await fetch(`/api/requests/${linkedId}/note`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ sender: 'Driver', note: summary })
+                    });
+                    if (!alreadyHeld) {
+                        await fetch(`/api/hospitals/${hospitalData._id}/reserve-bed`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ wardType: 'Emergency', action: 'reserve', count: 1 })
+                        });
+                    }
+                    showBanner(`Admitted ${fullName} and generated triage sheet.`);
+                } else {
+                    const res = await fetch(`/api/hospitals/${hospitalData._id}/admit-patient`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            patientName: fullName,
+                            phoneNumber: contactNumber,
+                            wardType: 'Emergency',
+                            emergencyType: chiefComplaint,
+                            priorityScore,
+                            address: hospitalData.address,
+                            symptoms: summary
+                        })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Could not submit admission form.');
+                    showBanner(data.message);
+                }
+
+                clearAllWorkflowLocks(linkedId, contactNumber, fullName);
+                renderTriageSheetImage(recordSnapshot);
+                resetForm();
+                await loadWorkspace();
+            } catch (err) {
+                showBanner(err.message, true);
+            }
+        });
+
+        async function completeCareAndFreeBed(reqId, name, phoneNumber = '') {
+            try {
+                const res = await fetch(`/api/requests/${encodeURIComponent(reqId)}/status`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: 'Completed' })
+                });
+                if (!res.ok) throw new Error('Could not complete mission.');
+
+                await fetch(`/api/hospitals/${hospitalData._id}/reserve-bed`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ wardType: 'Emergency', action: 'release', count: 1 })
+                });
+
+                localStorage.removeItem(`lifeflowDriverGps_${reqId}`);
+                clearAllWorkflowLocks(reqId, phoneNumber, name);
+
+                showBanner(`Completed mission for ${name}, released +1 bed, and moved to Completed.`);
+                await loadWorkspace();
+            } catch (err) {
+                showBanner(err.message, true);
+            }
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === HOSPITAL_SIGNAL_STORAGE_KEY && hospitalData) {
+                renderAll();
+            }
+        });
+
+        document.getElementById('refreshBtn').addEventListener('click', loadWorkspace);
+        document.getElementById('signOutBtn').addEventListener('click', () => {
+            const tabUser = extractHospitalUser(sessionStorage.getItem(TAB_HOSPITAL_USER_KEY));
+            const localUser = extractHospitalUser(localStorage.getItem(HOSPITAL_USER_KEY));
+
+            sessionStorage.removeItem(TAB_HOSPITAL_USER_KEY);
+            sessionStorage.removeItem('verifiedHospital');
+
+            if (
+                !tabUser ||
+                !localUser ||
+                (String(tabUser.email || '').toLowerCase() === String(localUser.email || '').toLowerCase() &&
+                    String(tabUser.hospitalId || '') === String(localUser.hospitalId || ''))
+            ) {
+                localStorage.removeItem(HOSPITAL_USER_KEY);
+                const legacy = extractHospitalUser(localStorage.getItem('lifeflowUser'));
+                if (legacy) localStorage.removeItem('lifeflowUser');
+                localStorage.removeItem('verifiedHospital');
+            }
+            window.location.href = '/hospital-login.html';
+        });
+
+        loadWorkspace();
+        setInterval(loadWorkspace, 3000);
+    </script>
+</body>
+
+</html>
