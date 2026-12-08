@@ -1,4 +1,4 @@
-cat << 'EOF' > README.md
+
 # LifeFlow — Real-Time Emergency Dispatch & Hospital Coordination Platform
 
 LifeFlow is a full-stack emergency response system designed for Basavanagudi, Bengaluru, connecting **Patients**, **Ambulance Drivers**, and **Hospital Staff** in real time.
