@@ -1,3 +1,4 @@
+cat << 'EOF' > README.md
 # LifeFlow — Real-Time Emergency Dispatch & Hospital Coordination Platform
 
 LifeFlow is a full-stack emergency response system designed for Basavanagudi, Bengaluru, connecting **Patients**, **Ambulance Drivers**, and **Hospital Staff** in real time.
@@ -12,3 +13,12 @@ LifeFlow is a full-stack emergency response system designed for Basavanagudi, Be
 - **Backend:** Node.js, Express.js, MongoDB, Mongoose, Server-Sent Events (SSE), Multer
 - **Geospatial & Routing:** OSRM, OpenStreetMap Nominatim, Browser Geolocation API, Haversine Formula, Google Maps Deep Links
 - **Frontend:** Vanilla HTML, Tailwind CSS, JavaScript
+
+## Setup & Run
+1. Install dependencies: `npm install`
+2. Configure `.env` with your `MONGO_URI` and `PORT`
+3. Start the server: `node server.js`
+EOF
+git add README.md
+git commit -m "Add project README"
+git push
